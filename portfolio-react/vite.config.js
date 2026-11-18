@@ -8,4 +8,11 @@ export default defineConfig({
     outDir: '../docs',
     emptyOutDir: true,
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./test/setup.js'],
+    include: ['src/**/*.test.{js,jsx}', 'scripts/**/*.test.mjs', 'vite/**/*.test.js', 'test/**/*.test.mjs'],
+    restoreMocks: true,
+    unstubGlobals: true,
+  },
 })
