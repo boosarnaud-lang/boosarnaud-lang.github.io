@@ -10,6 +10,7 @@ export const personal = {
   company: 'Catdata',
   companyGroup: 'TecAlliance',
   companyGroupSince: 2023,
+  groupChange: null,
 };
 
 export function getExperience(lang = 'en') {
@@ -254,25 +255,120 @@ export function getDomainExpertise(lang = 'en') {
   return translations[lang] || translations.en;
 }
 
+const PROJECTS = [
+  {
+    id: 'krate',
+    type: 'personal',
+    name: 'Krate',
+    tagline: null,
+    description: {
+      fr: 'Gestionnaire de projets personnel avec tableaux Kanban, suivi de tâches et intégration git pour les workflows développeur.',
+      en: 'Personal project manager with Kanban boards, task tracking, and git integration for developer workflows.',
+    },
+    tech: ['React', 'TypeScript', 'Express', 'Docker'],
+    image: null,
+    links: { site: null, code: null },
+    year: null,
+    client: null,
+    featured: true,
+  },
+];
+
 export function getProjects(lang = 'en') {
-  const translations = {
-    en: [
-      {
-        name: 'Krate',
-        description: 'Personal project manager with Kanban boards, task tracking, and git integration for developer workflows.',
-        tech: ['React', 'TypeScript', 'Express', 'Docker'],
-      },
-    ],
-    fr: [
-      {
-        name: 'Krate',
-        description: 'Gestionnaire de projets personnel avec tableaux Kanban, suivi de tâches et intégration git pour les workflows développeur.',
-        tech: ['React', 'TypeScript', 'Express', 'Docker'],
-      },
-    ],
-  };
-  return translations[lang] || translations.en;
+  const key = lang === 'fr' ? 'fr' : 'en';
+  return PROJECTS.map((project) => ({
+    ...project,
+    tagline: project.tagline?.[key] ?? null,
+    description: project.description[key],
+    image: project.image && { ...project.image, alt: project.image.alt[key] },
+  }));
 }
+
+// Scale figures: rendered only once supplied (null hides the element).
+export const metrics = {
+  identification: { countries: null, resolutionRate: null },
+  parts: { crossRefs: null, brands: null },
+  reference: { sources: null, references: null, updateFrequency: null },
+  etl: { volumes: null },
+  quality: { anomaliesAvoided: null },
+  ai: { gain: null },
+};
+
+// Fictitious by design: every value here is sample data.
+export const demo = {
+  vin: 'VF1RJA00668512347',
+  plate: 'AA-123-AA',
+  examples: [
+    { kind: 'vin', value: 'VF1RJA00668512347', label: 'VF1RJA…347' },
+    { kind: 'vin', value: 'WVWZZZ1KZ8W000017', label: 'WVWZZZ…017' },
+    { kind: 'plate', value: 'AA-123-AA', label: 'AA-123-AA' },
+  ],
+  vehicle: {
+    maker: 'Renault',
+    model: 'Mégane II',
+    year: '2006',
+    engine: { fr: '1.5 dCi 105 ch', en: '1.5 dCi 105 hp' },
+    body: { fr: 'Berline 5 portes', en: '5-door hatchback' },
+    zone: 'europe',
+  },
+  parts: [
+    { category: { fr: 'Plaquettes de frein avant', en: 'Front brake pads' }, oe: 'OE-0001', count: 12 },
+    { category: { fr: 'Filtre à huile', en: 'Oil filter' }, oe: 'OE-0002', count: 18 },
+    { category: { fr: 'Kit de distribution', en: 'Timing belt kit' }, oe: 'OE-0003', count: 7 },
+    { category: { fr: "Balais d'essuie-glace", en: 'Wiper blades' }, oe: 'OE-0004', count: 9 },
+  ],
+};
+
+export const sources = [
+  {
+    id: 'manufacturer-feeds',
+    title: { fr: 'Flux constructeurs', en: 'Manufacturer feeds' },
+    sub: { fr: "données véhicule d'origine", en: 'original vehicle data' },
+  },
+  {
+    id: 'registries',
+    title: { fr: "Registres d'immatriculation", en: 'Registration records' },
+    sub: { fr: 'plaque → véhicule', en: 'plate → vehicle' },
+  },
+  {
+    id: 'oem-catalogues',
+    title: { fr: 'Catalogues OEM', en: 'OEM catalogues' },
+    sub: { fr: 'références constructeur', en: 'manufacturer part numbers' },
+  },
+  {
+    id: 'aftermarket-catalogues',
+    title: { fr: 'Catalogues après-vente', en: 'Aftermarket catalogues' },
+    sub: { fr: 'références IAM', en: 'IAM part numbers' },
+  },
+  {
+    id: 'proprietary-formats',
+    title: { fr: 'Formats propriétaires', en: 'Proprietary formats' },
+    sub: { fr: 'lus par rétro-ingénierie', en: 'read through reverse engineering' },
+  },
+];
+
+export const uses = [
+  {
+    id: 'vehicle-identification',
+    title: { fr: 'Identification véhicule', en: 'Vehicle identification' },
+    sub: { fr: 'VIN et plaque, dans plusieurs pays', en: 'VIN and plate, across several countries' },
+  },
+  {
+    id: 'oem-iam-catalogues',
+    title: { fr: 'Catalogues OEM ↔ IAM', en: 'OEM ↔ IAM catalogues' },
+    sub: { fr: 'référencement croisé des pièces', en: 'parts cross-referencing' },
+  },
+  {
+    id: 'tecalliance-ecosystem',
+    title: { fr: 'Écosystème TecAlliance', en: 'TecAlliance ecosystem' },
+    sub: { fr: 'couche de standardisation', en: 'standardisation layer' },
+  },
+  {
+    id: 'b2b-clients',
+    title: { fr: 'Clients B2B', en: 'B2B clients' },
+    sub: { fr: 'solutions de données automobiles', en: 'automotive data solutions' },
+  },
+];
 
 export function getEducation(lang = 'en') {
   // Education content is the same in both languages (French degrees)
