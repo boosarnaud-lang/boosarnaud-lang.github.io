@@ -1,26 +1,23 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState } from 'react';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { MQ_DARK, writePref } from '../lib/preferences.js';
 
 const ThemeContext = createContext();
 
-function getInitialTheme() {
-  const stored = localStorage.getItem('theme');
-  if (stored) return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [choice, setChoice] = useState(() => document.documentElement.dataset.theme ?? null);
+  const systemDark = useMediaQuery(MQ_DARK);
+  const isDark = choice ? choice === 'dark' : systemDark;
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  const isDark = theme === 'dark';
+  const toggleTheme = () => {
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    writePref(window, 'theme', next);
+    setChoice(next);
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, isDark, toggleTheme }}>
+    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
