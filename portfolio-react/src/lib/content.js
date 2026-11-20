@@ -11,7 +11,7 @@ export const presentMetrics = (defs, lang) =>
   defs.filter(({ value }) => value != null).map(({ key, value }) => ({ key, value: localize(value, lang) }));
 
 const isReverseEngineering = ([skill]) => skill === 'Rétro-ingénierie' || skill === 'Reverse Engineering';
-const isDirector = ({ title }) => title === 'Directeur' || title === 'Director';
+export const isDirector = ({ title }) => title === 'Directeur' || title === 'Director';
 
 export function heroFigures(lang, now = new Date()) {
   const n = yearsSince(personal.careerStart, now);
