@@ -8,6 +8,8 @@ import Projects from './sections/Projects'
 import Education from './sections/Education'
 import { LanguageProvider, useLang } from './context/LanguageContext'
 import { ThemeProvider } from './context/ThemeContext'
+import { MotionProvider } from './context/MotionContext'
+import { IdentifyProvider } from './context/IdentifyContext'
 import './App.css'
 
 function AppContent() {
@@ -35,7 +37,11 @@ function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <AppContent />
+        <MotionProvider>
+          <IdentifyProvider>
+            <AppContent />
+          </IdentifyProvider>
+        </MotionProvider>
       </LanguageProvider>
     </ThemeProvider>
   )
