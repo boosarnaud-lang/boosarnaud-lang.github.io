@@ -1,9 +1,13 @@
 import { useLayoutEffect } from 'react';
+import { useIdentify } from '../context/IdentifyContext.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
 import { useMotion } from '../context/MotionContext.jsx';
 import { shouldUnpin } from '../lib/scroll.js';
 
 export function usePinFit(ref) {
   const { reduced } = useMotion();
+  const { result } = useIdentify();
+  const { lang } = useLang();
 
   useLayoutEffect(() => {
     const section = ref.current;
@@ -32,5 +36,5 @@ export function usePinFit(ref) {
       active = false;
       window.removeEventListener('resize', measure);
     };
-  }, [ref, reduced]);
+  }, [ref, reduced, result, lang]);
 }
