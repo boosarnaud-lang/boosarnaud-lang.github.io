@@ -46,4 +46,11 @@ describe('translations', () => {
     expect(collectEmptyStrings(translations.fr, 'fr', [])).toEqual([]);
     expect(collectEmptyStrings(translations.en, 'en', [])).toEqual([]);
   });
+
+  it('no wip key remains', () => {
+    expect({ fr: 'wip' in translations.fr, en: 'wip' in translations.en }).toEqual({
+      fr: false,
+      en: false,
+    });
+  });
 });

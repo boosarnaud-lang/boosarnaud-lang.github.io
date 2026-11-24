@@ -7,7 +7,7 @@ export const translations = {
     },
     skip: { label: 'Skip to content' },
     nav: {
-      home: 'Home', experience: 'Experience', skills: 'Skills', expertise: 'Expertise', about: 'About', projects: 'Projects', education: 'Education',
+      expertise: 'Expertise',
       identification: 'Identification',
       chaine: 'From source to use',
       parcours: 'Career',
@@ -62,7 +62,6 @@ export const translations = {
       contact: { eyebrow: 'Contact', title: "Let's talk vehicle identification and parts data." },
     },
     hero: {
-      subtitle: 'Full Stack Engineer & Data Manager', yearsAt: 'years at', downloadCv: '↓ Download CV',
       pill: { company: 'Catdata', group: 'TecAlliance group' },
       headline: { before: 'I turn a ', em: 'VIN', after: ' or a plate into an identified vehicle — and into the parts that fit it.' },
       role: 'Arnaud Boos — Full Stack Engineer & Data Manager',
@@ -161,27 +160,7 @@ export const translations = {
       frequency: { daily: 'daily', occasional: 'occasional' },
       years: { one: '{n} year', other: '{n} years' },
     },
-    experience: { title: 'Experience', current: 'Current' },
-    skills: { title: 'Skills', runBtn: '▶ Run', running: '⟳ Running...', placeholder: '-- Click a table or write your SQL here\n-- Press Ctrl+Enter to execute', rowsReturned: 'rows returned', clickToExplore: 'Click a table to explore skills', tables: 'Tables', queryEditor: 'Query Editor', queryResult: 'Query Result' },
-    domain: { title: 'Domain Expertise' },
     about: {
-      title: 'Get to Know Me',
-      live: 'Live',
-      weekday: 'A typical weekday',
-      weekend: 'Weekend mode',
-      quickFacts: '⚡ Quick facts',
-      askMe: '💬 Ask me about',
-      sleeping: 'Sleeping',
-      schedule: {
-        wakeUp: 'Wake up',
-        dogWalk: 'Dog walk',
-        workCoding: 'Work — coding & data',
-        lunch: 'Lunch',
-        workDeep: 'Work — deep focus',
-        family: 'Family, sport, reading',
-        geeking: 'Geeking',
-        charging: 'Charging batteries',
-      },
       facts: {
         chocolate: 'Ice chocolate in summer, hot chocolate in winter',
         nightOwl: 'Night owl — best ideas after 22h',
@@ -216,7 +195,6 @@ export const translations = {
       topicsLabel: "Let's talk about",
     },
     projects: {
-      title: 'Projects',
       filterLegend: 'Filter projects by type',
       types: { all: 'All', personal: 'Personal', freelance: 'Freelance' },
       shown: { one: '{n} project shown', other: '{n} projects shown' },
@@ -242,9 +220,6 @@ export const translations = {
       oceania: 'Oceania',
       'south-america': 'South America',
     },
-    education: { title: 'Education' },
-    footer: '© 2026 Arnaud Boos',
-    wip: '🚧 This portfolio is a work in progress — crafted by Arnaud & AI',
   },
   fr: {
     meta: {
@@ -254,7 +229,7 @@ export const translations = {
     },
     skip: { label: 'Aller au contenu' },
     nav: {
-      home: 'Accueil', experience: 'Expérience', skills: 'Compétences', expertise: 'Expertise', about: 'À propos', projects: 'Projets', education: 'Formation',
+      expertise: 'Expertise',
       identification: 'Identification',
       chaine: "De la source à l'usage",
       parcours: 'Parcours',
@@ -309,7 +284,6 @@ export const translations = {
       contact: { eyebrow: 'Contact', title: 'Parlons identification véhicule et données de pièces.' },
     },
     hero: {
-      subtitle: 'Ingénieur Full Stack & Responsable Données', yearsAt: 'ans chez', downloadCv: '↓ Télécharger CV',
       pill: { company: 'Catdata', group: 'groupe TecAlliance' },
       headline: { before: 'Je transforme un ', em: 'VIN', after: ' ou une plaque en véhicule identifié — et en pièces qui lui vont.' },
       role: 'Arnaud Boos — Ingénieur Full Stack & Responsable Données',
@@ -408,27 +382,7 @@ export const translations = {
       frequency: { daily: 'quotidien', occasional: 'ponctuel' },
       years: { one: '{n} an', other: '{n} ans' },
     },
-    experience: { title: 'Expérience', current: 'En poste' },
-    skills: { title: 'Compétences', runBtn: '▶ Exécuter', running: '⟳ Exécution...', placeholder: '-- Cliquez sur une table ou écrivez votre requête SQL\n-- Appuyez sur Ctrl+Entrée pour exécuter', rowsReturned: 'lignes retournées', clickToExplore: 'Cliquez sur une table pour explorer', tables: 'Tables', queryEditor: 'Éditeur de requêtes', queryResult: 'Résultat' },
-    domain: { title: 'Expertise Métier' },
     about: {
-      title: 'Me Connaître',
-      live: 'En direct',
-      weekday: 'Journée type',
-      weekend: 'Mode week-end',
-      quickFacts: '⚡ En bref',
-      askMe: '💬 Discutons de',
-      sleeping: 'Dort',
-      schedule: {
-        wakeUp: 'Réveil',
-        dogWalk: 'Promenade du chien',
-        workCoding: 'Travail — code & données',
-        lunch: 'Déjeuner',
-        workDeep: 'Travail — concentration',
-        family: 'Famille, sport, lecture',
-        geeking: 'Geekage',
-        charging: 'Recharge des batteries',
-      },
       facts: {
         chocolate: 'Chocolat glacé en été, chocolat chaud en hiver',
         nightOwl: 'Oiseau de nuit — meilleures idées après 22h',
@@ -463,7 +417,6 @@ export const translations = {
       topicsLabel: 'Discutons de',
     },
     projects: {
-      title: 'Projets',
       filterLegend: 'Filtrer les projets par type',
       types: { all: 'Tous', personal: 'Personnel', freelance: 'Freelance' },
       shown: { one: '{n} projet affiché', other: '{n} projets affichés' },
@@ -489,8 +442,5 @@ export const translations = {
       oceania: 'Océanie',
       'south-america': 'Amérique du Sud',
     },
-    education: { title: 'Formation' },
-    footer: '© 2026 Arnaud Boos',
-    wip: '🚧 Ce portfolio est en cours de construction — créé par Arnaud & IA',
   },
 };
