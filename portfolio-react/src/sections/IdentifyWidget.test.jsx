@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/render.jsx';
 import IdentifyWidget from './IdentifyWidget.jsx';
@@ -39,8 +39,32 @@ function stageValue(section, label) {
   return term.nextElementSibling;
 }
 
+function removeMotionTokens() {
+  document.documentElement.style.removeProperty('--d-reveal');
+  document.documentElement.style.removeProperty('--ease-out');
+}
+
+function resultCard() {
+  return document.querySelector('.res');
+}
+
+function hasSwap() {
+  return resultCard().classList.contains('is-swap');
+}
+
+function clickExample(label) {
+  fireEvent.click(screen.getByRole('button', { name: label }));
+}
+
 beforeEach(() => {
   document.documentElement.lang = 'fr';
+  document.documentElement.style.setProperty('--d-reveal', '640ms');
+  document.documentElement.style.setProperty('--ease-out', 'cubic-bezier(.16, 1, .3, 1)');
+});
+
+afterEach(() => {
+  removeMotionTokens();
+  vi.useRealTimers();
 });
 
 describe('IdentifyWidget', () => {
@@ -137,5 +161,75 @@ describe('IdentifyWidget', () => {
     expect(Element.prototype.scrollIntoView.mock.contexts[0]).toBe(status);
     expect(window.scrollTo).not.toHaveBeenCalled();
     expect(status).toHaveFocus();
+  });
+
+  it('a new result fades in with is-swap', async () => {
+    const user = userEvent.setup();
+    renderWidget();
+
+    await user.click(screen.getByRole('button', { name: 'WVWZZZ…017' }));
+
+    expect(resultCard()).toHaveClass('is-swap');
+  });
+
+  it('first render carries no is-swap', () => {
+    renderWidget();
+
+    expect(resultCard()).not.toHaveClass('is-swap');
+  });
+
+  it('a failed identification adds no is-swap', async () => {
+    const user = userEvent.setup();
+    renderWidget();
+
+    await submitVin(user, 'VF1RJA0066851234');
+
+    expect(resultCard()).not.toHaveClass('is-swap');
+  });
+
+  it('is-swap is removed after the --d-reveal duration', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    renderWidget();
+
+    clickExample('WVWZZZ…017');
+    vi.advanceTimersByTime(639);
+    const beforeEnd = hasSwap();
+    vi.advanceTimersByTime(1);
+
+    expect([beforeEnd, hasSwap()]).toEqual([true, false]);
+  });
+
+  it('no is-swap without the motion tokens', () => {
+    removeMotionTokens();
+    renderWidget();
+
+    clickExample('WVWZZZ…017');
+
+    expect(resultCard()).not.toHaveClass('is-swap');
+  });
+
+  it('a second result within the fade restarts its timer', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    renderWidget();
+
+    clickExample('WVWZZZ…017');
+    vi.advanceTimersByTime(400);
+    clickExample('AA-123-AA');
+    vi.advanceTimersByTime(400);
+    const afterFirstFade = hasSwap();
+    vi.advanceTimersByTime(240);
+
+    expect([afterFirstFade, hasSwap()]).toEqual([true, false]);
+  });
+
+  it('unmounting during the fade leaves no timer', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { unmount } = renderWithProviders(<IdentifyWidget />);
+    const before = vi.getTimerCount();
+
+    clickExample('WVWZZZ…017');
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(before);
   });
 });

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import DemoLabel from '../components/DemoLabel.jsx';
 import Icon from '../components/Icon.jsx';
 import { useIdentify } from '../context/IdentifyContext.jsx';
 import { useLang } from '../context/LanguageContext.jsx';
 import { demo } from '../data/portfolio.js';
+import { readMotionTiming } from '../hooks/motionTiming.js';
 import { localize } from '../lib/content.js';
 import { format } from '../lib/i18n.js';
 import { identify, totalCount } from '../lib/identify.js';
@@ -42,6 +43,22 @@ export default function IdentifyWidget() {
   const [value, setValue] = useState(demo.vin);
   // Last identification attempt; null until the visitor submits, when the intro sentence shows.
   const [outcome, setOutcome] = useState(null);
+  const resRef = useRef(null);
+  const shownResult = useRef(result);
+
+  // Each new result replays the « Recomposition » fade of design-tokens 9.6; the first render does not.
+  useLayoutEffect(() => {
+    if (shownResult.current === result) return undefined;
+    shownResult.current = result;
+    const res = resRef.current;
+    res.classList.remove('is-swap');
+    const timing = readMotionTiming();
+    if (!timing) return undefined;
+    res.getBoundingClientRect(); // style flush: a fade still running restarts from its first keyframe
+    res.classList.add('is-swap');
+    const timer = setTimeout(() => res.classList.remove('is-swap'), timing.duration);
+    return () => clearTimeout(timer);
+  }, [result]);
 
   function run(nextKind, raw) {
     const next = identify(nextKind, raw);
@@ -122,7 +139,7 @@ export default function IdentifyWidget() {
       <p className="idw__msg" id="idw-msg" aria-live="polite">
         {outcome === null ? t.widget.intro : messageOf(outcome, t.widget.messages)}
       </p>
-      <div className={invalid ? 'res' : 'res is-ok'}>
+      <div ref={resRef} className={invalid ? 'res' : 'res is-ok'}>
         <p className="res__h">
           <Icon name="check" />
           {t.widget.resultHead} <DemoLabel />

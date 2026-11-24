@@ -1,15 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useMotion } from '../context/MotionContext.jsx';
-
-// Timing comes from the motion tokens (design-tokens section 6); without them there is no animation.
-function readTiming() {
-  const style = getComputedStyle(document.documentElement);
-  const raw = style.getPropertyValue('--d-reveal').trim();
-  // The token is defined in ms; any other unit (e.g. `.64s`) would be misread by parseFloat.
-  const duration = raw.endsWith('ms') ? parseFloat(raw) : NaN;
-  const easing = style.getPropertyValue('--ease-out').trim();
-  return duration > 0 && easing ? { duration, easing } : null;
-}
+import { readMotionTiming } from './motionTiming.js';
 
 export function useFlip(listRef, type) {
   const { reduced } = useMotion();
@@ -27,7 +18,7 @@ export function useFlip(listRef, type) {
       for (const card of shownBefore.current) card.classList.add('in');
     }
     if (reduced || typeof Element.prototype.animate !== 'function') return;
-    const timing = readTiming();
+    const timing = readMotionTiming();
     if (!timing) return;
 
     // The previous filter is re-applied for one measurement, before paint, so the start positions
