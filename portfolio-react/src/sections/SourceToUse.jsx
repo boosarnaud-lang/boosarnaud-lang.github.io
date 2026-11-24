@@ -3,6 +3,7 @@ import Icon from '../components/Icon.jsx';
 import SectionHead from '../components/SectionHead.jsx';
 import { metrics, sources, uses } from '../data/portfolio.js';
 import { presentMetrics } from '../lib/content.js';
+import './SourceToUse.css';
 
 // Reveal thresholds and icons of the v4 mockup, by entry id.
 const ENTRIES = {
