@@ -5,6 +5,7 @@ import { useMotion } from '../context/MotionContext.jsx';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { SECTIONS } from '../lib/sections.js';
 import Icon from './Icon.jsx';
+import './Header.css';
 
 const NAV = SECTIONS.filter((section) => section.nav);
 const MENU = SECTIONS.filter((section) => section.menu);
