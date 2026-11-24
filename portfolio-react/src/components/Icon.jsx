@@ -1,10 +1,12 @@
-// Path data from the v4 mockup; 24 × 24 grid, stroke styling comes from `.ico` (design-tokens section 5).
+// Path data from the v4 mockup except `arrowOut`, drawn by hand on the same 24 × 24 grid;
+// stroke styling comes from `.ico` (design-tokens section 5).
 const PATHS = {
   motion: <path d="M3 12h4l3-7 4 14 3-7h4" />,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowDown: <path d="M12 5v14M6 13l6 6 6-6" />,
+  arrowOut: <path d="M7 17L17 7M9 7h8v8" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   search: (
     <>
