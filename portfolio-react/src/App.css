@@ -1,114 +1,15 @@
-/* Reset */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@layer layout {
+  .wrap { width: var(--wrap); margin-inline: auto; }
+  .flow { padding-block: var(--section-y); }
+  /* 9.18: the previous section's bottom margin already separates these three. */
+  #projets, #apropos, #contact { padding-top: 0; }
 }
 
-html {
-  scroll-snap-type: y proximity;
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: 'Inter', sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-section {
-  min-height: 100vh;
-  scroll-snap-align: start;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.5s ease;
-}
-
-.wip-banner {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 99999;
-  background: #f59e0b;
-  color: #1a1a1a;
-  text-align: center;
-  padding: 8px 16px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  transition: background 0.5s ease, color 0.5s ease;
-}
-
-.footer {
-  padding: 40px;
-  text-align: center;
-  background: #0a0e14;
-  color: #888;
-  font-size: 0.8rem;
-  transition: background 0.5s ease, color 0.5s ease;
-}
-
-/* Responsive utilities */
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-@media (max-width: 768px) {
-  section {
-    padding: 60px 16px;
+@layer components {
+  [data-reveal]:not(.tile, .pjc) {
+    opacity: 0; transform: translateY(var(--rise));
+    transition: opacity var(--d-reveal) var(--ease-out), transform var(--d-reveal) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
   }
-
-  .container {
-    padding: 0 16px;
-  }
-}
-
-@media (max-width: 480px) {
-  section {
-    min-height: auto;
-    padding: 40px 12px;
-    scroll-snap-align: none;
-  }
-}
-
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* ===== SCROLL REVEAL ANIMATIONS ===== */
-
-.reveal {
-  transition: background 0.5s ease, color 0.5s ease;
-}
-
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    transition: none;
-  }
-}
-
-/* ===== DARK MODE GLOBAL ===== */
-
-[data-theme="dark"] .footer {
-  background: #060810;
-  color: #6b7280;
-}
-
-[data-theme="dark"] .wip-banner {
-  background: #92400e;
-  color: #fef3c7;
+  [data-reveal].in:not(.tile, .pjc) { opacity: 1; transform: none; }
 }
