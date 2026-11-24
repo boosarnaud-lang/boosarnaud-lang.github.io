@@ -1,0 +1,65 @@
+@layer components {
+  .stack {
+    margin-top: var(--block-gap);
+    display: grid;
+    gap: var(--sp-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    .stack {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .stack .card {
+    padding: var(--sp-5);
+  }
+
+  .stack h3 {
+    margin-bottom: var(--sp-4);
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+
+  .stack li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-4);
+    padding-block: var(--sp-2);
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-md);
+  }
+
+  .stack li span:first-child {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .stack li span:last-child {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .langs {
+    margin-top: var(--sp-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+
+  .langs li {
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--r-pill);
+    background: var(--raised);
+    border: 1px solid var(--border);
+    font-size: var(--fs-sm);
+  }
+
+  .langs b {
+    font-weight: 600;
+  }
+}

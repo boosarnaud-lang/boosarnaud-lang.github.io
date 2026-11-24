@@ -1,4 +1,5 @@
 import { useLang } from '../context/LanguageContext.jsx';
+import './Toolbox.css';
 import { buildToolbox } from '../lib/toolbox.js';
 import SectionHead from '../components/SectionHead.jsx';
 
