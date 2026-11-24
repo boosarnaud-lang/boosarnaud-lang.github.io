@@ -1,4 +1,5 @@
 import { useLang } from '../context/LanguageContext.jsx';
+import './Contact.css';
 import { personal } from '../data/portfolio.js';
 import { generateCV } from '../utils/generateCV.js';
 import Icon from '../components/Icon.jsx';

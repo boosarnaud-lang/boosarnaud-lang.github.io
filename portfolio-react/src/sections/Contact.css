@@ -1,0 +1,56 @@
+@layer components {
+  .contact {
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    gap: var(--sp-5);
+    justify-items: start;
+    padding: clamp(var(--sp-8), 6vw, 4.5rem);
+  }
+
+  .contact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(36rem 20rem at 90% 0%, var(--glow), transparent 70%),
+      radial-gradient(24rem 16rem at 0% 100%, var(--glow), transparent 70%);
+  }
+
+  .contact h2 {
+    max-width: 18ch;
+  }
+
+  .contact__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-5);
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .contact__meta a {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .contact__meta a:hover {
+    color: var(--accent);
+  }
+
+  .contact .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+
+  .foot {
+    padding-block: var(--sp-8) var(--sp-10);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--muted);
+  }
+}
