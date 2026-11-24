@@ -36,7 +36,6 @@ export default function IdentificationStage() {
       id="identification"
       data-pin=""
       data-section="identification"
-      style={{ '--len': 3.2 }}
       aria-labelledby="identification-t"
     >
       <div className="pin__stage wrap">

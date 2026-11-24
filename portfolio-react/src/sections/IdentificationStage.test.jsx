@@ -93,6 +93,12 @@ describe('IdentificationStage', () => {
     expect(label.closest('[aria-hidden="true"]')).toBeNull();
   });
 
+  it('section carries no inline style', () => {
+    const section = renderStage();
+
+    expect(section.getAttribute('style')).toBeNull();
+  });
+
   it('status word and result pill are written', () => {
     const frames = [];
     vi.stubGlobal('requestAnimationFrame', (callback) => frames.push(callback));
