@@ -26,6 +26,17 @@ describe('Hero', () => {
     expect(h1.querySelector('em')).toHaveTextContent('VIN');
   });
 
+  it('renders the positioning sentence', () => {
+    renderWithProviders(<Hero />);
+
+    expect(
+      screen.getByText(
+        "Données automobiles depuis 2012 : identification véhicule dans plusieurs pays, rapprochement des catalogues constructeur et après-vente, pipelines qui tiennent à l'échelle.",
+        { selector: 'p' },
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('renders the three figures', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 17));

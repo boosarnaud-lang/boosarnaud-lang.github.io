@@ -44,6 +44,7 @@ describe('ExpertiseBento', () => {
       const classes = tile(key).classList;
       expect(classes.contains('tile--big')).toBe(SIZES[key] === 'tile--big');
       expect(classes.contains('tile--wide')).toBe(SIZES[key] === 'tile--wide');
+      expect(classes.contains('tile--hero')).toBe(key === 'identification');
     }
   });
 
