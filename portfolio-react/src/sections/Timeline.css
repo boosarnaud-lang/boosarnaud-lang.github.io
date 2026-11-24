@@ -1,0 +1,119 @@
+@layer components {
+  .tl {
+    position: relative;
+    margin-top: var(--block-gap);
+    display: grid;
+    gap: var(--sp-4);
+    padding-left: var(--sp-8);
+  }
+
+  .tl::before,
+  .tl::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 2px;
+  }
+
+  .tl::before {
+    background: var(--border);
+  }
+
+  .tl::after {
+    background: linear-gradient(var(--accent), color-mix(in oklab, var(--accent) 40%, transparent));
+    transform-origin: top;
+    transform: scaleY(var(--t, 0));
+  }
+
+  .tl li {
+    position: relative;
+    display: grid;
+    gap: var(--sp-1) var(--sp-8);
+    padding: var(--sp-4) var(--sp-5);
+    transition:
+      background-color var(--d-reveal),
+      box-shadow var(--d-reveal),
+      transform var(--d-reveal) var(--ease-out);
+  }
+
+  @media (min-width: 760px) {
+    .tl li {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  /* Waiting reads through decoration only: text keeps full opacity (design-tokens section 6). */
+  .tl li:not(.on) {
+    background: var(--surface);
+    box-shadow: none;
+    transform: translateX(10px);
+  }
+
+  .tl li:not(.on) h3 {
+    color: var(--muted);
+  }
+
+  .tl li::before {
+    content: "";
+    position: absolute;
+    left: calc(2px - var(--sp-8));
+    top: calc(var(--sp-4) + .35rem);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    transition:
+      border-color var(--d-ui),
+      background-color var(--d-ui);
+  }
+
+  .tl li.on::before {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .tl__when {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .tl__when .now {
+    display: inline-block;
+    margin-top: var(--sp-1);
+    padding: 0 var(--sp-2);
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+  }
+
+  .tl h3 {
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+
+  .tl h3 + p {
+    margin-top: var(--sp-1);
+    color: var(--muted);
+    font-size: var(--fs-md);
+  }
+
+  .tl .par {
+    display: inline-flex;
+    margin-top: var(--sp-2);
+    padding: 0 var(--sp-2);
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+}

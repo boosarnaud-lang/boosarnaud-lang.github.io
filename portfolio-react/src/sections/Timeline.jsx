@@ -1,4 +1,5 @@
 import { useLang } from '../context/LanguageContext.jsx';
+import './Timeline.css';
 import SectionHead from '../components/SectionHead.jsx';
 import { personal } from '../data/portfolio.js';
 import { yearsSince } from '../lib/career.js';
