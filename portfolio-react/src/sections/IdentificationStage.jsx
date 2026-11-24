@@ -7,6 +7,7 @@ import { useLang } from '../context/LanguageContext.jsx';
 import { usePinFit } from '../hooks/usePinFit.js';
 import { localize } from '../lib/content.js';
 import { totalCount } from '../lib/identify.js';
+import './IdentificationStage.css';
 
 // Scene thresholds from the mockup; the scroll engine reads them through data-on / data-count.
 const FIELDS = [
