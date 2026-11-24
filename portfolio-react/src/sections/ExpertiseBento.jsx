@@ -6,6 +6,7 @@ import { getDomainExpertise, getExperience, metrics, personal } from '../data/po
 import { heroFigures, presentMetrics } from '../lib/content.js';
 import CrossRefGraph from './CrossRefGraph.jsx';
 import IdMarquee from './IdMarquee.jsx';
+import './ExpertiseBento.css';
 
 const entries = (group) => Object.entries(group ?? {}).map(([key, value]) => ({ key, value }));
 
