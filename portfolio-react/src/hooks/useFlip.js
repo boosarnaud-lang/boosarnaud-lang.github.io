@@ -21,7 +21,12 @@ export function useFlip(listRef, type) {
     const cards = [...list.children];
     const previous = shownBefore.current;
     shownBefore.current = new Set(cards.filter((card) => !card.hidden));
-    if (!previous || reduced || typeof Element.prototype.animate !== 'function') return;
+    if (!previous) return;
+    // A filter change leaves every shown card revealed, whatever the motion mode.
+    if (cards.some((card) => previous.has(card) === card.hidden)) {
+      for (const card of shownBefore.current) card.classList.add('in');
+    }
+    if (reduced || typeof Element.prototype.animate !== 'function') return;
     const timing = readTiming();
     if (!timing) return;
 

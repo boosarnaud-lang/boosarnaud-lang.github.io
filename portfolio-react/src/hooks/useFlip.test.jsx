@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef } from 'react';
 import { act } from '@testing-library/react';
+import { setMedia } from '../../test/media.js';
 import { renderWithProviders } from '../../test/render.jsx';
 import { useFlip } from './useFlip.js';
 
@@ -39,6 +40,10 @@ function stubSlotRects() {
 function changeFilter(from, to) {
   const view = renderWithProviders(<FlipList type={from} />);
   act(() => view.rerender(<FlipList type={to} />));
+}
+
+function revealedIds() {
+  return [...document.querySelectorAll('li.in')].map((card) => card.textContent);
 }
 
 function keyframeKeys(keyframes) {
@@ -130,5 +135,33 @@ describe('useFlip', () => {
     changeFilter('personal', 'all');
 
     expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('a filter change adds in to every shown card', () => {
+    changeFilter('all', 'personal');
+
+    expect(revealedIds()).toEqual(['a', 'b']);
+  });
+
+  it('adds in under reduced motion too', () => {
+    localStorage.setItem('motion', 'off');
+
+    changeFilter('all', 'personal');
+
+    expect(revealedIds()).toEqual(['a', 'b']);
+  });
+
+  it('a motion change adds no in', () => {
+    renderWithProviders(<FlipList type="all" />);
+
+    act(() => setMedia({ reduce: true }));
+
+    expect(revealedIds()).toEqual([]);
+  });
+
+  it('adds no in at mount', () => {
+    renderWithProviders(<FlipList type="personal" />);
+
+    expect(revealedIds()).toEqual([]);
   });
 });
