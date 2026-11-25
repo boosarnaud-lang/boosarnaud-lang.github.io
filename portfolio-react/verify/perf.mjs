@@ -35,12 +35,18 @@ async function vitals(page, env) {
       await fresh.context.addInitScript(observePaint);
       await fresh.page.goto(env.base, { waitUntil: 'load' });
       await fresh.page.waitForTimeout(SETTLE_MS);
-      const entries = await fresh.page.evaluate(() => ({
-        ...window.__perf,
-        supported: ['largest-contentful-paint', 'layout-shift'].every((t) =>
-          PerformanceObserver.supportedEntryTypes.includes(t),
-        ),
-      }));
+      // patchright evaluates in an isolated world by default; observePaint runs in the main one.
+      const entries = await fresh.page.evaluate(
+        () => ({
+          ...window.__perf,
+          supported: ['largest-contentful-paint', 'layout-shift'].every((t) =>
+            PerformanceObserver.supportedEntryTypes.includes(t),
+          ),
+        }),
+        undefined,
+        undefined,
+        false,
+      );
       if (entries.unsupported || !entries.supported || entries.lcp.length === 0) {
         return notEstablished('LCP or layout-shift entries not available', { viewport: viewport.width });
       }

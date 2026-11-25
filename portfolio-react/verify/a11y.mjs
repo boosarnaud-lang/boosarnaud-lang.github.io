@@ -18,6 +18,8 @@ import {
 const HEADER_HEIGHT = 76;
 const TEXT_MIN = 4.5;
 const OUTLINE_MIN = 3;
+// The only rows design-tokens 6 keeps in opacity, fully hidden until revealed.
+const HIDDEN_ROWS = '.veh__dl > div:not(.on), .parts__list li:not(.on)';
 
 // design-tokens section 2 « Contrastes »; the --ph-* pairs are mockup-only (D1) and not transposed.
 const TEXT_PAIRS = [
@@ -142,7 +144,7 @@ async function waitingCards(page, env) {
     }
     await load(page, env.base);
     const state = await page.evaluate(
-      ([scenes, min]) => {
+      ([scenes, min, hiddenRows]) => {
         if (document.documentElement.classList.contains('rm')) return { rm: true };
         const { textContrast, visible } = window.__verify;
         const groups = {
@@ -153,6 +155,7 @@ async function waitingCards(page, env) {
         const found = {};
         const failures = [];
         const unmeasurable = [];
+        const hidden = [];
         let measuredCount = 0;
         for (const [group, selector] of Object.entries(groups)) {
           const cards = [...document.querySelectorAll(selector)].filter(visible);
@@ -164,14 +167,22 @@ async function waitingCards(page, env) {
             );
             for (const el of nodes) {
               if (el.getBoundingClientRect().width <= 1) continue;
-              measuredCount += 1;
+              const text = el.textContent.trim().slice(0, 40);
+              let hiddenRow = null;
               const faded = [];
               for (let node = el; node && node !== section; node = node.parentElement) {
-                if (getComputedStyle(node).opacity !== '1') faded.push(node.className || node.tagName);
+                const { opacity } = getComputedStyle(node);
+                if (opacity === '1') continue;
+                if (opacity === '0' && node.matches(hiddenRows)) hiddenRow ??= node.className || node.tagName;
+                else faded.push({ node: node.className || node.tagName, opacity });
               }
+              if (hiddenRow !== null && faded.length === 0) {
+                hidden.push({ group, text, row: hiddenRow });
+                continue;
+              }
+              measuredCount += 1;
               const contrastOf = textContrast(el);
               const { ratio } = contrastOf;
-              const text = el.textContent.trim().slice(0, 40);
               if (contrastOf.unmeasurable) unmeasurable.push({ group, text, image: contrastOf.image, straddle: contrastOf.straddle });
               if (faded.length || ratio < min) {
                 failures.push({ group, text, faded, ratio });
@@ -179,9 +190,9 @@ async function waitingCards(page, env) {
             }
           }
         }
-        return { found, failures, unmeasurable, measured: measuredCount };
+        return { found, failures, unmeasurable, hidden, measured: measuredCount };
       },
-      [SCENES, TEXT_MIN],
+      [SCENES, TEXT_MIN, HIDDEN_ROWS],
     );
     if (state.rm) return notEstablished('reduced motion active: no waiting state exists');
     // An image background, or text whose luminance crosses a gradient, has no measurable worst case.
@@ -468,6 +479,7 @@ async function grayscale(page, env, check) {
     return {
       readWord: Boolean(status) && status.textContent === status.dataset.read,
       pillShown: Boolean(pill?.classList.contains('on')) && pill.textContent.trim().length > 0,
+      pillOpaque: Boolean(pill) && getComputedStyle(pill).opacity === '1',
     };
   });
   shots.scene = screenshotPath(`${check}-scene`);

@@ -15,7 +15,12 @@ export const notEstablished = (reason, details = {}) => ({ performed: false, pas
 export const round2 = (value) => Math.round(value * 100) / 100;
 
 // Thrown by settle(): a page still moving would be measured mid-transition, so the check is not performed.
-class NotSettled extends Error {}
+class NotSettled extends Error {
+  constructor(running) {
+    super('page did not settle');
+    this.running = running;
+  }
+}
 
 // A check never reports pass: true unless it was performed; an exception means its setup could not be established.
 export async function runAll(page, checks) {
@@ -26,9 +31,11 @@ export async function runAll(page, checks) {
       const { performed, pass, details } = await fn(page, env, check);
       results.push({ check, performed, pass: performed && pass === true, details });
     } catch (error) {
-      const reason =
-        error instanceof NotSettled ? 'page did not settle' : `error: ${String(error?.message ?? error).split('\n')[0]}`;
-      results.push({ check, performed: false, pass: false, details: { reason } });
+      const details =
+        error instanceof NotSettled
+          ? { reason: 'page did not settle', running: error.running }
+          : { reason: `error: ${String(error?.message ?? error).split('\n')[0]}` };
+      results.push({ check, performed: false, pass: false, details });
     }
   }
   return results;
@@ -190,9 +197,10 @@ export function pageLib() {
         section.querySelector('.idcard')?.className ?? '',
       ]),
       document.querySelectorAll('[aria-current]').length,
-      document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState === 'running').length,
     ]);
-  // Resolves true once the engine state and every CSS transition are unchanged for `needed` frames.
+  const running = () =>
+    document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState === 'running');
+  // Resolves { still: true } once the engine state is unchanged and no CSS transition runs, for `needed` frames.
   const waitStill = (needed, timeout) =>
     new Promise((resolve) => {
       const start = performance.now();
@@ -200,11 +208,16 @@ export function pageLib() {
       let same = 0;
       const step = () => {
         const current = signature();
-        same = current === last ? same + 1 : 0;
+        const moving = running();
+        same = current === last && moving.length === 0 ? same + 1 : 0;
         last = current;
-        if (same >= needed) resolve(true);
-        else if (performance.now() - start > timeout) resolve(false);
-        else requestAnimationFrame(step);
+        if (same >= needed) resolve({ still: true });
+        else if (performance.now() - start > timeout) {
+          resolve({
+            still: false,
+            running: moving.map((a) => ({ target: describe(a.effect?.target)?.path ?? null, property: a.transitionProperty })),
+          });
+        } else requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
@@ -232,8 +245,8 @@ export async function install(page) {
 }
 
 export async function settle(page, timeout = 4000) {
-  const still = await page.evaluate(([needed, limit]) => window.__verify.waitStill(needed, limit), [3, timeout]);
-  if (!still) throw new NotSettled();
+  const result = await page.evaluate(([needed, limit]) => window.__verify.waitStill(needed, limit), [3, timeout]);
+  if (!result.still) throw new NotSettled(result.running);
 }
 
 export async function frames(page, count = 2) {
