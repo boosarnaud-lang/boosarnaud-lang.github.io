@@ -14,6 +14,7 @@ import { MotionProvider, useMotion } from './context/MotionContext';
 import { IdentifyProvider, useIdentify } from './context/IdentifyContext';
 import { useScrollEngine } from './hooks/useScrollEngine.js';
 import { useReveal } from './hooks/useReveal.js';
+import { useSpotlight } from './hooks/useSpotlight.js';
 import { SECTIONS } from './lib/sections.js';
 import { getExperience, personal } from './data/portfolio.js';
 import './App.css';
@@ -36,6 +37,7 @@ function AppContent() {
   const { result } = useIdentify();
   useScrollEngine(reduced, result, lang);
   useReveal();
+  useSpotlight(reduced);
 
   return (
     <>

@@ -10,6 +10,9 @@ const INDEX = 'src/index.css';
 const APP = 'src/App.css';
 const HERO = 'src/sections/Hero.css';
 const STAGE = 'src/sections/IdentificationStage.css';
+const BENTO = 'src/sections/ExpertiseBento.css';
+const PROJECTS = 'src/sections/Projects.css';
+const HALO_SELECTORS = { [BENTO]: '.tile::before', [PROJECTS]: '.pjc::before' };
 const SHEETS = [
   INDEX,
   APP,
@@ -17,10 +20,10 @@ const SHEETS = [
   HERO,
   STAGE,
   'src/sections/SourceToUse.css',
-  'src/sections/ExpertiseBento.css',
+  BENTO,
   'src/sections/Timeline.css',
   'src/sections/Toolbox.css',
-  'src/sections/Projects.css',
+  PROJECTS,
   'src/sections/About.css',
   'src/sections/Contact.css',
 ];
@@ -291,6 +294,20 @@ describe('CSS contract', () => {
           valueOf(rule, 'color'),
         );
         expect(colours).toContain('var(--ko)');
+      });
+    }
+
+    if (path in HALO_SELECTORS) {
+      it('the pointer halo reads the pointer position', () => {
+        const backgrounds = rulesWithSelector(load(), HALO_SELECTORS[path]).map((rule) => valueOf(rule, 'background') ?? '');
+        expect(backgrounds.some((value) => value.includes('var(--mx') && value.includes('var(--my'))).toBe(true);
+      });
+    }
+
+    if (path === PROJECTS) {
+      it('the project-card halo is hidden under reduced motion', () => {
+        const opacities = rulesWithSelector(load(), '.rm .pjc::before').map((rule) => valueOf(rule, 'opacity'));
+        expect(opacities).toContain('0');
       });
     }
   });

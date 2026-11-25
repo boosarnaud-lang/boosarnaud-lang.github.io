@@ -77,6 +77,12 @@ describe('ProjectCard', () => {
     expect(card.style.getPropertyValue('--i')).toBe('2');
   });
 
+  it('carries the pointer-halo attribute', () => {
+    renderCards(krate());
+
+    expect(cardOf('Krate').hasAttribute('data-spot')).toBe(true);
+  });
+
   it('site link shows the outgoing-arrow icon', () => {
     renderCards({ ...krate(), links: { site: 'https://example.com/', code: null } });
 

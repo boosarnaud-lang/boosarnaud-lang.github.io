@@ -14,6 +14,7 @@ export default function ProjectCard({ project, index = 0, hidden = false }) {
       className={featured ? 'card pjc pjc--featured' : 'card pjc'}
       data-type={type}
       data-reveal
+      data-spot
       style={{ '--i': index }}
       hidden={hidden}
     >

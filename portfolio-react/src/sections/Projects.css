@@ -285,9 +285,17 @@
     --ms: 1 !important;
   }
 
+  .rm .pjc::before {
+    opacity: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :root .pjc__media > img {
       --ms: 1 !important;
+    }
+
+    :root .pjc::before {
+      opacity: 0;
     }
   }
 }

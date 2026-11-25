@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/render-app.jsx';
 import { SECTIONS } from './lib/sections.js';
@@ -95,5 +95,15 @@ describe('App', () => {
       text: /to be provided/i.test(container.textContent),
       ph: container.querySelectorAll('.ph').length,
     }).toEqual({ text: false, ph: 0 });
+  });
+
+  it('a pointer move on a project card positions its halo', () => {
+    renderIn('fr');
+    const card = document.querySelector('#projets .pjc');
+    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue({ left: 100, top: 40 });
+
+    fireEvent.pointerMove(card.querySelector('h3'), { clientX: 130, clientY: 95 });
+
+    expect([card.style.getPropertyValue('--mx'), card.style.getPropertyValue('--my')]).toEqual(['30px', '55px']);
   });
 });
