@@ -39,4 +39,12 @@ describe('buildFacts', () => {
   it('marriage years increase on the anniversary', () => {
     expect(factText('fr', 'married', new Date(2027, 1, 12))).toBe('Marié depuis fév. 2022 (5+ ans)');
   });
+
+  it('marriage years stay the same in a month before the anniversary month', () => {
+    expect(factText('fr', 'married', new Date(2027, 0, 20))).toBe('Marié depuis fév. 2022 (4+ ans)');
+  });
+
+  it('marriage years count early days of a month after the anniversary month', () => {
+    expect(factText('fr', 'married', new Date(2026, 10, 5))).toBe('Marié depuis fév. 2022 (4+ ans)');
+  });
 });

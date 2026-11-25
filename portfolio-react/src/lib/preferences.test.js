@@ -45,6 +45,18 @@ describe('readPref', () => {
     expect(readPref(window, 'lang')).toBe('fr');
   });
 
+  it.each([
+    ['lang', 'fr'],
+    ['lang', 'en'],
+    ['theme', 'light'],
+    ['theme', 'dark'],
+    ['motion', 'on'],
+    ['motion', 'off'],
+  ])('accepts every whitelisted value: %s %s', (name, value) => {
+    localStorage.setItem(name, value);
+    expect(readPref(window, name)).toBe(value);
+  });
+
   it('returns null for a value outside the whitelist', () => {
     localStorage.setItem('theme', 'blue');
     expect(readPref(window, 'theme')).toBeNull();
@@ -151,6 +163,16 @@ describe('bootDocument', () => {
   it('sets lang from navigator when nothing stored', () => {
     bootDocument(bootWin({ language: 'fr-FR' }));
     expect(document.documentElement.lang).toBe('fr');
+  });
+
+  it('stored lang wins over the browser language', () => {
+    bootDocument(bootWin({ language: 'fr-FR', storage: storageFrom({ lang: 'en' }) }));
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('sets rm when the stored motion is off', () => {
+    bootDocument(bootWin({ storage: storageFrom({ motion: 'off' }) }));
+    expect(document.documentElement).toHaveClass('rm', { exact: true });
   });
 
   it('sets data-theme for a valid stored theme', () => {

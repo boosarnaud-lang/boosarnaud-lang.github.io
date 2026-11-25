@@ -75,6 +75,36 @@ describe('identify', () => {
     expect(identify('vin', 'WVWZZZ1KZVW000017', NOW).vehicle.year).toBe('2027');
   });
 
+  it('year code 1 is the first of the cycle', () => {
+    expect(identify('vin', 'WVWZZZ1KZ1W000017', NOW).vehicle.year).toBe('2001');
+  });
+
+  it('a character outside the year codes gives a null year', () => {
+    expect(identify('vin', 'WVWZZZ1KZ0W000017', NOW).vehicle.year).toBeNull();
+  });
+
+  it.each([
+    ['VF1', 'Renault'],
+    ['VF3', 'Peugeot'],
+    ['VR3', 'Peugeot'],
+    ['VF7', 'Citroën'],
+    ['UU1', 'Dacia'],
+    ['WVW', 'Volkswagen'],
+    ['WAU', 'Audi'],
+    ['WBA', 'BMW'],
+    ['WDD', 'Mercedes-Benz'],
+    ['TMB', 'Škoda'],
+    ['VSS', 'Seat'],
+    ['ZFA', 'Fiat'],
+    ['YV1', 'Volvo'],
+    ['SAJ', 'Jaguar'],
+    ['JTD', 'Toyota'],
+    ['1FA', 'Ford'],
+    ['1HG', 'Honda'],
+  ])('WMI %s gives maker %s', (wmi, maker) => {
+    expect(identify('vin', `${wmi}ZZZ1KZ8W000017`, NOW).vehicle.maker).toBe(maker);
+  });
+
   it('partial counts are deterministic for a VIN', () => {
     const counts = () => identify('vin', 'WVWZZZ1KZ8W000017', NOW).parts.map((part) => part.count);
     expect(counts()).toEqual(counts());

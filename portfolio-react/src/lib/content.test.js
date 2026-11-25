@@ -31,6 +31,14 @@ describe('heroFigures', () => {
     ]);
   });
 
+  it('finds the English reverse engineering row', () => {
+    expect(heroFigures('en', new Date(2026, 10, 17))).toEqual([
+      { key: 'years', value: '14 years' },
+      { key: 'reverseEngineering', value: '10 years' },
+      { key: 'director', value: '2017–2022' },
+    ]);
+  });
+
   it('drops a figure whose source row is missing', () => {
     skillsMock.dropReverseEngineering = true;
     expect(heroFigures('fr', new Date(2026, 10, 17))).toEqual([

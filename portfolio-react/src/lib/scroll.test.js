@@ -71,6 +71,10 @@ describe('damp', () => {
     expect(damp(0, 1)).toEqual({ value: 0.16, settled: false });
   });
 
+  it('keeps moving at a gap of exactly epsilon', () => {
+    expect(damp(0, 1, 0.5, 0.5)).toEqual({ value: 0.5, settled: false });
+  });
+
   it('settles within epsilon', () => {
     expect(damp(0.9995, 1)).toEqual({ value: 1, settled: true });
   });
