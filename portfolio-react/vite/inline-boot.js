@@ -7,6 +7,9 @@ export function bootScript(source) {
   if (/^\s*import\s/m.test(source)) {
     throw new Error('src/lib/preferences.js must stay free of imports to be inlined');
   }
+  if (/<\/script|<!--/i.test(source)) {
+    throw new Error('src/lib/preferences.js must stay free of </script and <!-- to be inlined');
+  }
   return `(function () {\n${source.replace(/^export /gm, '')}\nbootDocument(window);\n})();`;
 }
 
@@ -14,7 +17,8 @@ export function injectBoot(html, source) {
   if (html.split(PLACEHOLDER).length !== 2) {
     throw new Error(`index.html must contain ${PLACEHOLDER} exactly once`);
   }
-  return html.replace(PLACEHOLDER, `<script>${bootScript(source)}</script>`);
+  const script = `<script>${bootScript(source)}</script>`;
+  return html.replace(PLACEHOLDER, () => script);
 }
 
 export default function inlineBoot() {

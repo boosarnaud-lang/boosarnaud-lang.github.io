@@ -47,6 +47,11 @@ describe('bootScript', () => {
 
     expect(() => bootScript(source)).toThrow('free of imports');
   });
+
+  it('throws when the source closes the script element', () => {
+    expect(() => bootScript(`${SMALL_SOURCE}\n// </SCRIPT>`)).toThrow('free of </script and <!--');
+    expect(() => bootScript(`${SMALL_SOURCE}\n// <!-- x`)).toThrow('free of </script and <!--');
+  });
 });
 
 describe('injectBoot', () => {
@@ -56,6 +61,12 @@ describe('injectBoot', () => {
     expect(injectBoot(html, SMALL_SOURCE)).toBe(
       `<head><meta charset="UTF-8"><script>${bootScript(SMALL_SOURCE)}</script></head>`,
     );
+  });
+
+  it('inserts the source verbatim when it holds replacement patterns', () => {
+    const source = `export function bootDocument() { return "$' $&"; }`;
+
+    expect(injectBoot(`<head>${PLACEHOLDER}</head>`, source)).toBe(`<head><script>${bootScript(source)}</script></head>`);
   });
 
   it('throws without placeholder', () => {
