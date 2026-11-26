@@ -1,13 +1,11 @@
 import { useLang } from '../context/LanguageContext.jsx';
 import './Toolbox.css';
 import { buildToolbox } from '../lib/toolbox.js';
+import { format, plural } from '../lib/i18n.js';
 import SectionHead from '../components/SectionHead.jsx';
 
-function value(item, tools) {
-  if ('years' in item) {
-    const template = item.years === 1 ? tools.years.one : tools.years.other;
-    return template.replace('{n}', item.years);
-  }
+function value(item, tools, lang) {
+  if ('years' in item) return format(plural(lang, item.years, tools.years), { n: item.years });
   if ('frequency' in item) return tools.frequency[item.frequency];
   return item.experience;
 }
@@ -28,7 +26,7 @@ export default function Toolbox() {
                 {card.items.map((item) => (
                   <li key={item.name}>
                     <span>{item.name}</span>
-                    <span>{value(item, t.tools)}</span>
+                    <span>{value(item, t.tools, lang)}</span>
                   </li>
                 ))}
               </ul>
