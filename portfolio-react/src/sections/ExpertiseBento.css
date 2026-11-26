@@ -304,10 +304,6 @@
     opacity: 1;
   }
 
-  .rm .marq__row {
-    transform: none;
-  }
-
   .rm .tile::before {
     opacity: 0;
   }
@@ -331,10 +327,6 @@
     :root .xg .lab,
     :root .xg .rejmask {
       opacity: 1;
-    }
-
-    :root .marq__row {
-      transform: none;
     }
 
     :root .tile::before {

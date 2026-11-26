@@ -163,23 +163,5 @@
       grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.05fr) 64px minmax(0, 1fr);
       gap: 0;
     }
-
-    /* Horizontal beams; the base .beam and @keyframes beamH live in IdentificationStage.css. */
-    .pipe .beam {
-      width: 100%;
-      height: 2px;
-    }
-
-    .pipe .beam i {
-      transform-origin: left;
-      transform: scaleX(var(--t, 0));
-    }
-
-    .pipe .beam::after {
-      background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent);
-      background-size: 50% 100%;
-      background-repeat: no-repeat;
-      animation-name: beamH;
-    }
   }
 }

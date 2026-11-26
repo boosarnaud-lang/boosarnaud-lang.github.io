@@ -2,7 +2,7 @@
   .wrap { width: var(--wrap); margin-inline: auto; }
   .flow { padding-block: var(--section-y); }
   /* 9.18: the previous section's bottom margin already separates these three. */
-  #projets, #apropos, #contact { padding-top: 0; }
+  #projets, #apropos, #contact { padding-block-start: 0; }
 }
 
 @layer components {

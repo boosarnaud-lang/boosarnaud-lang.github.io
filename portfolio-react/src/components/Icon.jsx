@@ -73,13 +73,6 @@ const PATHS = {
       <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
     </>
   ),
-  image: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M3 15l5-4 4 3 3-2 6 4" />
-      <circle cx="15.5" cy="9.5" r="1.5" />
-    </>
-  ),
 };
 
 export default function Icon({ name, className = '' }) {

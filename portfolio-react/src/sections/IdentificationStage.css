@@ -226,58 +226,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .beam {
-    position: relative;
-    display: block;
-    justify-self: center;
-    width: 2px;
-    height: 22px;
-    border-radius: 2px;
-    background: var(--border);
-    overflow: hidden;
-  }
-
-  .beam i {
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform-origin: top;
-    transform: scaleY(var(--t, 0));
-  }
-
-  .beam::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent, rgb(255 255 255 / .75), transparent);
-    background-size: 100% 50%;
-    background-repeat: no-repeat;
-    opacity: var(--t, 0);
-    animation: beamV var(--d-flow) linear infinite;
-  }
-
-  @keyframes beamV {
-    from {
-      background-position: 0 -100%;
-    }
-    to {
-      background-position: 0 200%;
-    }
-  }
-
-  @keyframes beamH {
-    from {
-      background-position: -100% 0;
-    }
-    to {
-      background-position: 200% 0;
-    }
-  }
-
-  .idflow .beam {
-    height: 12px;
-  }
-
   .idstatus {
     display: flex;
     flex-wrap: wrap;
@@ -339,23 +287,6 @@
       grid-template-columns: minmax(0, .82fr) 56px minmax(0, 1fr) 56px minmax(0, 1.12fr);
       gap: 0;
       align-items: center;
-    }
-
-    .idflow .beam {
-      width: 100%;
-      height: 2px;
-    }
-
-    .idflow .beam i {
-      transform-origin: left;
-      transform: scaleX(var(--t, 0));
-    }
-
-    .idflow .beam::after {
-      background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent);
-      background-size: 50% 100%;
-      background-repeat: no-repeat;
-      animation-name: beamH;
     }
   }
 
