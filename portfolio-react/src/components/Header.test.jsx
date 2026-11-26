@@ -45,6 +45,22 @@ describe('Header', () => {
     ]);
   });
 
+  it('renders six desktop links with the English 9.18 labels', () => {
+    document.documentElement.lang = 'en';
+    renderWithProviders(<Header />);
+
+    const nav = screen.getByRole('navigation', { name: 'Sections' });
+
+    expect(linkTargets(nav)).toEqual([
+      ['Identification', '#identification'],
+      ['From source to use', '#chaine'],
+      ['Expertise', '#expertise'],
+      ['Career', '#parcours'],
+      ['Projects', '#projets'],
+      ['About', '#apropos'],
+    ]);
+  });
+
   it('renders seven menu links including Contact', async () => {
     const user = userEvent.setup();
     renderFrenchHeader();
@@ -197,6 +213,49 @@ describe('Header', () => {
     expect([before, pressedStates('Thème sombre')]).toEqual([
       ['false', 'false'],
       ['true', 'true'],
+    ]);
+  });
+
+  it('both theme toggles follow a live system theme change', async () => {
+    const user = userEvent.setup();
+    renderFrenchHeader();
+    await openMenu(user);
+    const before = pressedStates('Thème sombre');
+
+    act(() => setMedia({ dark: true }));
+
+    expect([before, pressedStates('Thème sombre')]).toEqual([
+      ['false', 'false'],
+      ['true', 'true'],
+    ]);
+  });
+
+  it('both motion toggles follow a live system reduce change in disabled and title', async () => {
+    const user = userEvent.setup();
+    renderFrenchHeader();
+    await openMenu(user);
+    const read = () =>
+      screen.getAllByRole('button', { name: 'Réduire les animations' }).map((toggle) => [toggle.disabled, toggle.title]);
+    const reads = [read()];
+
+    act(() => setMedia({ reduce: true }));
+    reads.push(read());
+    act(() => setMedia({ reduce: false }));
+    reads.push(read());
+
+    expect(reads).toEqual([
+      [
+        [false, 'Réduire les animations'],
+        [false, 'Réduire les animations'],
+      ],
+      [
+        [true, 'Animations réduites par le système'],
+        [true, 'Animations réduites par le système'],
+      ],
+      [
+        [false, 'Réduire les animations'],
+        [false, 'Réduire les animations'],
+      ],
     ]);
   });
 

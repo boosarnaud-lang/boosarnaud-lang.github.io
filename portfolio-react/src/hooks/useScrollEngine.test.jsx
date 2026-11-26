@@ -328,6 +328,21 @@ function readTrack() {
   };
 }
 
+// A `document.fonts` whose `ready` settles when the test says so; the caller deletes it in `finally`.
+function stubFonts() {
+  let resolve;
+  const ready = new Promise((settle) => {
+    resolve = settle;
+  });
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready } });
+  return {
+    async settle() {
+      resolve();
+      await ready;
+    },
+  };
+}
+
 function scrollTo(p, frames, type = 'scroll') {
   pinAt(p);
   act(() => {
@@ -512,5 +527,50 @@ describe('useScrollEngine on a pinned track', () => {
     });
 
     expect(readTrack()).toEqual({ lit: ['0', '.9'], t: '1.000', count: '42', scan: '1.000', read: true, word: 'lu', done: true });
+  });
+
+  it('a font load runs a frame without scroll or resize', async () => {
+    const frames = installCountingFrames();
+    const fonts = stubFonts();
+    try {
+      pinAt(0);
+      render(
+        <Engine reduced={false}>
+          <TrackPage />
+        </Engine>,
+      );
+      act(() => frames.flush());
+      // Stands for the `static` the font measure of usePinFit adds when the content outgrows the stage.
+      document.getElementById('identification').classList.add('static');
+
+      await act(async () => fonts.settle());
+      act(() => frames.flush());
+
+      expect(readTrack()).toEqual({ lit: ['0', '.9'], t: '1.000', count: '42', scan: '1.000', read: true, word: 'lu', done: true });
+    } finally {
+      delete document.fonts;
+    }
+  });
+
+  it('a font load that settles after unmount requests no frame', async () => {
+    const frames = installCountingFrames();
+    const fonts = stubFonts();
+    try {
+      pinAt(0);
+      const { unmount } = render(
+        <Engine reduced={false}>
+          <TrackPage />
+        </Engine>,
+      );
+      act(() => frames.flush());
+      unmount();
+      const before = frames.requests();
+
+      await act(async () => fonts.settle());
+
+      expect(frames.requests()).toBe(before);
+    } finally {
+      delete document.fonts;
+    }
   });
 });

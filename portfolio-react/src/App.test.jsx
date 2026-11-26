@@ -107,6 +107,16 @@ describe('App', () => {
     expect([card.style.getPropertyValue('--mx'), card.style.getPropertyValue('--my')]).toEqual(['30px', '55px']);
   });
 
+  it('a pointer move on a bento tile positions its halo', () => {
+    renderIn('fr');
+    const tile = document.querySelector('#expertise .tile');
+    vi.spyOn(tile, 'getBoundingClientRect').mockReturnValue({ left: 100, top: 40 });
+
+    fireEvent.pointerMove(tile.querySelector('h3'), { clientX: 130, clientY: 95 });
+
+    expect([tile.style.getPropertyValue('--mx'), tile.style.getPropertyValue('--my')]).toEqual(['30px', '55px']);
+  });
+
   it('mounts the scroll engine and the reveal observer on the page', () => {
     // test/setup.js does not reset <html> style, so an earlier App test may have left --doc set.
     const root = document.documentElement;

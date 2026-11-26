@@ -48,6 +48,7 @@ export function useScrollEngine(reduced, resultKey, lang) {
     const links = [...document.querySelectorAll('[data-nav]')];
     const tracks = [...document.querySelectorAll('[data-pin], [data-cross]')].map(collectTrack);
     let raf = 0;
+    let active = true;
 
     // Every layout read happens before the first write, so no write of this frame is in a forced style update.
     function frame() {
@@ -94,7 +95,12 @@ export function useScrollEngine(reduced, resultKey, lang) {
     if (!frame()) schedule();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    // A font swap can change `static` (usePinFit) with no scroll or resize, so draw one frame once fonts settle.
+    document.fonts?.ready.then(() => {
+      if (active) schedule();
+    });
     return () => {
+      active = false;
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       if (raf) cancelAnimationFrame(raf);
