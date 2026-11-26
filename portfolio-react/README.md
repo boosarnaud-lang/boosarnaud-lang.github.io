@@ -105,7 +105,7 @@ The drivers in `verify/` check the built page in a headless browser. Start `npm 
 node ~/.claude/skills/browser-automation/browser.mjs http://localhost:4173/ --script verify/layout.mjs
 ```
 
-Replace `layout.mjs` with any driver below. Each driver default-exports `async (page, ui) => result`, where `page` is a Playwright `Page`, and returns one entry per check: `{ check, performed, pass, details }`. An entry with `performed: false` means the emulation it needed could not be established, and the check is then not reported as passed. Screenshots go to `verify.local/`, named `<check>-<view>.png` (for example `B21-header.png`), which is ignored.
+Replace `layout.mjs` with any driver below. Each driver default-exports `async (page, ui) => result`, where `page` is a Playwright `Page`, and returns one entry per check: `{ check, performed, pass, details }`. An entry with `performed: false` means the emulation it needed could not be established, and the check is then not reported as passed. The runner's exit status 0 only means the page loaded; the verdict is every entry's `pass` in the printed `script` JSON. Screenshots go to `verify.local/`, named `<check>-<view>.png` (for example `B21-header.png`), which is ignored.
 
 | Driver | Checks | Covers |
 |---|---|---|
@@ -126,7 +126,7 @@ Both generators are committed scripts, so every generated file is reproducible f
 npm run assets:fonts    # needs network
 npm run assets:images   # offline, reads public/fonts/Geist.woff2
 ```
-`assets:fonts` downloads `Geist[wght].woff2` and `GeistMono[wght].woff2` from the pinned `vercel/geist-font` v1.9.2 tag into `fonts-src.local/`, checks each against its SHA-256 through [scripts/lib/font-hash.mjs](scripts/lib/font-hash.mjs) before doing anything else, subsets them keeping the `wght` axis, and writes [public/fonts/Geist.woff2](public/fonts/Geist.woff2), [GeistMono.woff2](public/fonts/GeistMono.woff2) and the upstream licence [OFL.txt](public/fonts/OFL.txt).
+`assets:fonts` downloads `Geist[wght].woff2`, `GeistMono[wght].woff2` and `OFL.txt` from the pinned `vercel/geist-font` v1.9.2 tag, keeping the two fonts in `fonts-src.local/`, checks each of the three against its SHA-256 through [scripts/lib/font-hash.mjs](scripts/lib/font-hash.mjs) before doing anything else, subsets them keeping the `wght` axis, and writes [public/fonts/Geist.woff2](public/fonts/Geist.woff2), [GeistMono.woff2](public/fonts/GeistMono.woff2) and the upstream licence [OFL.txt](public/fonts/OFL.txt).
 
 `assets:images` must run after `assets:fonts`. It writes [public/icon.svg](public/icon.svg), [favicon.ico](public/favicon.ico), [apple-touch-icon.png](public/apple-touch-icon.png) and [og-image.png](public/og-image.png), plus [src/assets/profile-thumb.png](src/assets/profile-thumb.png). All text in these images is converted to paths, so no font is loaded at render time.
 

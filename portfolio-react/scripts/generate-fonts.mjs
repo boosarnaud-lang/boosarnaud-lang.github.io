@@ -43,9 +43,13 @@ async function download(url) {
 }
 
 const entries = await Promise.all(FONTS.map(async (font) => ({ ...font, buffer: await download(font.url) })));
-const license = await download(`${BASE}/OFL.txt`);
+const license = {
+  name: 'OFL.txt',
+  buffer: await download(`${BASE}/OFL.txt`),
+  sha256: '021caa749f89fecd7c2e40a50499de29e84d2bc19251659b47d499c2fbfffc17',
+};
 
-verifyAll(entries);
+verifyAll([...entries, license]);
 
 await mkdir(srcDir, { recursive: true });
 await mkdir(outDir, { recursive: true });
@@ -55,4 +59,4 @@ for (const { name, buffer, output } of entries) {
   await writeFile(new URL(output, outDir), subset);
   console.log(`${fileURLToPath(new URL(output, outDir))}: ${subset.length} bytes`);
 }
-await writeFile(new URL('OFL.txt', outDir), license);
+await writeFile(new URL(license.name, outDir), license.buffer);

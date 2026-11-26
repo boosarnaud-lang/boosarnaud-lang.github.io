@@ -86,10 +86,9 @@ describe('LanguageProvider', () => {
 
     await user.click(toggle);
 
-    // Optional chaining keeps the failure an assertion until translations.js gains `meta`.
     expect({ title: document.title, description: meta.content }).toStrictEqual({
-      title: translations.fr.meta?.title,
-      description: translations.fr.meta?.description,
+      title: translations.fr.meta.title,
+      description: translations.fr.meta.description,
     });
   });
 

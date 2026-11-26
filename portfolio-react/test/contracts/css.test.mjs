@@ -8,6 +8,7 @@ import { parseDeclarations, parseRules, splitTopLevel, stripComments } from '../
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const INDEX = 'src/index.css';
 const APP = 'src/App.css';
+const HEADER = 'src/components/Header.css';
 const HERO = 'src/sections/Hero.css';
 const STAGE = 'src/sections/IdentificationStage.css';
 const BENTO = 'src/sections/ExpertiseBento.css';
@@ -16,7 +17,7 @@ const HALO_SELECTORS = { [BENTO]: '.tile::before', [PROJECTS]: '.pjc::before' };
 const SHEETS = [
   INDEX,
   APP,
-  'src/components/Header.css',
+  HEADER,
   HERO,
   STAGE,
   'src/sections/SourceToUse.css',
@@ -156,6 +157,10 @@ describe('CSS contract', () => {
       expect(existsSync(join(ROOT, path))).toBe(true);
     });
 
+    it('parses into at least one rule', () => {
+      expect(load().rules.length).toBeGreaterThan(0);
+    });
+
     if (path !== INDEX) {
       it('no colour literal outside index.css', () => {
         const literals = offending(load(), ({ value }) => {
@@ -222,6 +227,24 @@ describe('CSS contract', () => {
       );
       expect(moving).toEqual([]);
     });
+
+    it('hover pause is inside hover media', () => {
+      const pausing = offending(
+        load(),
+        ({ property }, rule) =>
+          property === 'animation-play-state' &&
+          rule.selector.includes(':hover') &&
+          !rule.atRules.some((atRule) => HOVER_MEDIA.test(atRule)),
+      );
+      expect(pausing).toEqual([]);
+    });
+
+    if (path === HEADER) {
+      it('the progress bar is 2px high', () => {
+        const heights = rulesWithSelector(load(), '.progress').map((rule) => valueOf(rule, 'height'));
+        expect(heights).toContain('2px');
+      });
+    }
 
     it('focus ring is 2px solid accent and never removed', () => {
       const sheet = load();

@@ -80,6 +80,16 @@ describe('IdentifyWidget', () => {
     expect(screen.getByText(message).closest('[aria-live="polite"]')).not.toBeNull();
   });
 
+  it('a VIN with I, O or Q sets aria-invalid and names the forbidden letters', async () => {
+    const user = userEvent.setup();
+    renderWidget();
+
+    const input = await submitVin(user, 'VF1RJA0066851234I');
+
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription("Un VIN n'utilise ni I, ni O, ni Q.");
+  });
+
   it('example button shows the demo result', async () => {
     const user = userEvent.setup();
     const form = renderWidget();
@@ -304,8 +314,9 @@ describe('IdentifyWidget', () => {
     const before = vi.getTimerCount();
 
     clickExample('WVWZZZ…017');
+    const during = vi.getTimerCount();
     unmount();
 
-    expect(vi.getTimerCount()).toBe(before);
+    expect({ started: during - before, left: vi.getTimerCount() - before }).toEqual({ started: 1, left: 0 });
   });
 });
