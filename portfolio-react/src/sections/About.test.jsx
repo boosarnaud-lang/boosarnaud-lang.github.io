@@ -38,4 +38,14 @@ describe('About', () => {
       expect(within(topicsBlock).getByText(topic)).toBeInTheDocument();
     }
   });
+
+  it('staggers the facts by their position', () => {
+    document.documentElement.lang = 'fr';
+
+    const { container } = renderWithProviders(<About />);
+
+    const facts = [...container.querySelectorAll('.fact')];
+    expect(facts).toHaveLength(9);
+    expect(facts.map((fact) => fact.style.getPropertyValue('--i'))).toEqual(facts.map((_, i) => String(i)));
+  });
 });

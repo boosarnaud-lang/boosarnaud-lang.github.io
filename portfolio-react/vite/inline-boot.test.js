@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { bootScript, injectBoot } from './inline-boot.js';
+import inlineBoot, { bootScript, injectBoot } from './inline-boot.js';
 
 const PLACEHOLDER = '<!--inline-boot-->';
 const SMALL_SOURCE = 'export function bootDocument() {}';
@@ -59,5 +60,29 @@ describe('injectBoot', () => {
 
   it('throws without placeholder', () => {
     expect(() => injectBoot('<head></head>', SMALL_SOURCE)).toThrow(PLACEHOLDER);
+  });
+});
+
+describe('bootScript line anchoring', () => {
+  it('throws on an indented import', () => {
+    expect(() => bootScript(`  import x from 'y';\n${SMALL_SOURCE}`)).toThrow('free of imports');
+  });
+
+  it('accepts import and export words that do not start a line', () => {
+    const source = `// Never import anything here; no re-export either.\n${SMALL_SOURCE}`;
+
+    expect(bootScript(source)).toBe(
+      `(function () {\n// Never import anything here; no re-export either.\nfunction bootDocument() {}\nbootDocument(window);\n})();`,
+    );
+  });
+});
+
+describe('inlineBoot', () => {
+  it('injects the project preferences module into index.html', () => {
+    const plugin = inlineBoot();
+    plugin.configResolved({ root: fileURLToPath(new URL('..', import.meta.url)) });
+    const html = `<head>${PLACEHOLDER}</head>`;
+
+    expect([plugin.name, plugin.transformIndexHtml(html)]).toEqual(['inline-boot', injectBoot(html, readPreferences())]);
   });
 });

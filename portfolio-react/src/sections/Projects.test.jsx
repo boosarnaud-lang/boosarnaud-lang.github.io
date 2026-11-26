@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/render.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
+import { getProjects } from '../data/portfolio.js';
 import Projects from './Projects.jsx';
 
 const fixture = vi.hoisted(() => ({ projects: null }));
@@ -36,6 +38,15 @@ function renderProjects(projects = null) {
   fixture.projects = projects;
   document.documentElement.lang = 'fr';
   return renderWithProviders(<Projects />);
+}
+
+function LangSwitch() {
+  const { toggleLang } = useLang();
+  return (
+    <button type="button" onClick={toggleLang}>
+      switch language
+    </button>
+  );
 }
 
 // Project cards are the list items holding an h3; stack chips may be list items too.
@@ -88,6 +99,27 @@ describe('Projects', () => {
     renderProjects([]);
 
     expect(screen.getByText("Aucun projet de ce type pour l'instant.").tagName).toBe('P');
+  });
+
+  it('shows no empty state while a project is shown', () => {
+    renderProjects();
+
+    expect(screen.queryByText("Aucun projet de ce type pour l'instant.")).toBeNull();
+  });
+
+  it('follows a language change', async () => {
+    const user = userEvent.setup();
+    document.documentElement.lang = 'fr';
+    renderWithProviders(
+      <>
+        <LangSwitch />
+        <Projects />
+      </>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'switch language' }));
+
+    expect(cardOf('Krate')).toHaveTextContent(getProjects('en')[0].description);
   });
 
   it('staggers cards by their sorted position', async () => {

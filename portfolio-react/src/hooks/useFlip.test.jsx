@@ -42,6 +42,20 @@ function changeFilter(from, to) {
   act(() => view.rerender(<FlipList type={to} />));
 }
 
+const TIMING = { duration: 640, easing: 'cubic-bezier(.16, 1, .3, 1)' };
+
+const enter = (delay) => [
+  [
+    { opacity: 0, transform: 'translateY(16px) scale(.97)' },
+    { opacity: 1, transform: 'none' },
+  ],
+  { ...TIMING, delay, fill: 'backwards' },
+];
+
+function animateCalls() {
+  return animate.mock.calls.map((args, i) => [animate.mock.contexts[i].textContent, ...args]);
+}
+
 function revealedIds() {
   return [...document.querySelectorAll('li.in')].map((card) => card.textContent);
 }
@@ -99,6 +113,20 @@ describe('useFlip', () => {
 
     const timings = animate.mock.calls.map(([, options]) => [options.duration, options.easing]);
     expect(timings).toEqual([
+      [123, 'linear'],
+      [123, 'linear'],
+      [123, 'linear'],
+    ]);
+  });
+
+  it('reads motion tokens whose computed value keeps surrounding whitespace', () => {
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      getPropertyValue: (name) => ({ '--d-reveal': ' 123ms ', '--ease-out': ' linear ' })[name] ?? '',
+    });
+
+    changeFilter('personal', 'all');
+
+    expect(animate.mock.calls.map(([, options]) => [options.duration, options.easing])).toEqual([
       [123, 'linear'],
       [123, 'linear'],
       [123, 'linear'],
@@ -163,5 +191,76 @@ describe('useFlip', () => {
     renderWithProviders(<FlipList type="personal" />);
 
     expect(revealedIds()).toEqual([]);
+  });
+
+  it('moves the kept cards from their old slot', () => {
+    changeFilter('personal', 'all');
+
+    expect(animateCalls().filter(([id]) => id !== 'c')).toEqual([
+      ['a', [{ transform: 'translate(0px, -100px)' }, { transform: 'none' }], TIMING],
+      ['b', [{ transform: 'translate(0px, -100px)' }, { transform: 'none' }], TIMING],
+    ]);
+  });
+
+  it('fades the new cards in, staggered by 60 ms', () => {
+    changeFilter('freelance', 'all');
+
+    expect(animateCalls()).toEqual([
+      ['a', ...enter(60)],
+      ['b', ...enter(120)],
+    ]);
+  });
+
+  it('a card the filter hides takes no stagger slot', () => {
+    changeFilter('freelance', 'personal');
+
+    expect(animate.mock.calls.map(([, options], i) => [animate.mock.contexts[i].textContent, options.delay])).toEqual([
+      ['a', 0],
+      ['b', 60],
+    ]);
+  });
+
+  it('a card moving across columns starts from its old column', () => {
+    // Two columns 320 px apart, rows 100 px apart.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+      const i = Math.max(0, [...this.parentElement.children].filter((node) => !node.hidden).indexOf(this));
+      const left = (i % 2) * 320;
+      const top = Math.floor(i / 2) * 100;
+      return { top, bottom: top + 80, left, right: left + 300, width: 300, height: 80, x: left, y: top };
+    });
+
+    changeFilter('personal', 'all');
+
+    // a goes from slot 0 (0, 0) to slot 1 (320, 0); b from slot 1 (320, 0) to slot 2 (0, 100).
+    expect(animate.mock.calls.slice(1).map(([keyframes]) => keyframes[0].transform)).toEqual([
+      'translate(-320px, 0px)',
+      'translate(320px, -100px)',
+    ]);
+  });
+
+  it('a shift of half a pixel or less is not animated', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+      const visible = [...this.parentElement.children].filter((node) => !node.hidden);
+      const top = visible.indexOf(this) * 0.5;
+      return { top, bottom: top + 80, left: 0, right: 300, width: 300, height: 80, x: 0, y: top };
+    });
+
+    changeFilter('personal', 'all');
+
+    expect(animate.mock.contexts.map((card) => card.textContent)).toEqual(['c']);
+  });
+
+  it('the cards the new filter hides stay hidden after the measurement', () => {
+    changeFilter('all', 'personal');
+
+    expect([...document.querySelectorAll('li')].map((card) => card.hidden)).toEqual([true, false, false]);
+  });
+
+  it('does nothing and raises nothing without Web Animations', () => {
+    delete Element.prototype.animate;
+
+    changeFilter('personal', 'all');
+
+    expect([...document.querySelectorAll('li')].map((card) => card.hidden)).toEqual([false, false, false]);
   });
 });

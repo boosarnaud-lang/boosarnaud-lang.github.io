@@ -28,6 +28,16 @@ describe('Toolbox', () => {
     expect(screen.getByText('Anglais').parentElement).toHaveTextContent(/^Anglais\s*professionnel$/);
   });
 
+  it('staggers the cards by their position', () => {
+    const { container } = renderToolbox();
+
+    expect([...container.querySelectorAll('.stack > .card')].map((card) => card.style.getPropertyValue('--i'))).toEqual([
+      '0',
+      '1',
+      '2',
+    ]);
+  });
+
   it('shows no self-declared level', () => {
     const { container } = renderToolbox();
 

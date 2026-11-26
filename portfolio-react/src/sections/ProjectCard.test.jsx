@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/render.jsx';
+import Icon from '../components/Icon.jsx';
 import { getProjects } from '../data/portfolio.js';
 import ProjectCard from './ProjectCard.jsx';
 
@@ -81,6 +82,37 @@ describe('ProjectCard', () => {
     renderCards(krate());
 
     expect(cardOf('Krate').hasAttribute('data-spot')).toBe(true);
+  });
+
+  it('renders the visual, year, tagline and stack when supplied', () => {
+    const image = { src: '/projects/krate.webp', width: 640, height: 360, alt: 'Tableau Kanban de Krate' };
+    renderCards({ ...krate(), image, year: 2024, tagline: 'Un slogan' });
+
+    const card = cardOf('Krate');
+    const img = within(card).getByRole('img', { name: image.alt });
+    expect({
+      src: img.getAttribute('src'),
+      year: card.querySelector('.pjc__meta > span:not(.badge)')?.textContent,
+      tagline: card.querySelector('.pjc__tag')?.textContent,
+      stack: within(card).getByRole('list', { name: 'Stack' }) && [...card.querySelectorAll('ul.chips > li')].map((li) => li.textContent),
+    }).toEqual({ src: image.src, year: '2024', tagline: 'Un slogan', stack: krate().tech });
+  });
+
+  it('renders no stack list for an empty stack', () => {
+    renderCards({ ...krate(), tech: [] });
+
+    expect(cardOf('Krate').querySelector('ul')).toBeNull();
+  });
+
+  it('type badge shows the icon of its type', () => {
+    renderCards(krate(), { ...krate(), id: 'client', name: 'Client', type: 'freelance' });
+
+    const badgeIcon = (name) => cardOf(name).querySelector('.badge svg').outerHTML;
+    const iconMarkup = (name) => render(<Icon name={name} />).container.innerHTML;
+    expect({ personal: badgeIcon('Krate'), freelance: badgeIcon('Client') }).toEqual({
+      personal: iconMarkup('home'),
+      freelance: iconMarkup('briefcase'),
+    });
   });
 
   it('site link shows the outgoing-arrow icon', () => {

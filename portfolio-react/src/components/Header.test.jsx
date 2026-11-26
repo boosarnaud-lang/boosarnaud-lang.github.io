@@ -143,6 +143,27 @@ describe('Header', () => {
     }).toEqual({ expanded: 'false', hidden: true, focused: true });
   });
 
+  it('Escape with the menu closed leaves the focus where it is', async () => {
+    const user = userEvent.setup();
+    renderFrenchHeader();
+    const contact = screen.getByRole('link', { name: 'Contact' });
+    contact.focus();
+
+    await user.keyboard('{Escape}');
+
+    expect(contact).toHaveFocus();
+  });
+
+  it('a key other than Escape leaves the menu open', async () => {
+    const user = userEvent.setup();
+    renderFrenchHeader();
+    await openMenu(user);
+
+    await user.keyboard('a');
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('link click closes the menu without preventing navigation', async () => {
     const user = userEvent.setup();
     renderFrenchHeader();
@@ -187,6 +208,16 @@ describe('Header', () => {
 
     expect(visible).toHaveTextContent(/^EN$/);
     expect(button.querySelector('.sr-only')).toHaveAttribute('lang', 'en');
+  });
+
+  it('language button shows FR in English', () => {
+    document.documentElement.lang = 'en';
+    renderWithProviders(<Header />);
+
+    const button = screen.getByRole('button', { name: 'FR, version française' });
+
+    expect(button.querySelector('[aria-hidden="true"]')).toHaveTextContent(/^FR$/);
+    expect(button.querySelector('.sr-only')).toHaveAttribute('lang', 'fr');
   });
 });
 

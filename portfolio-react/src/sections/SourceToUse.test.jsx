@@ -25,6 +25,12 @@ describe('SourceToUse', () => {
     expect(screen.getByRole('heading', { level: 3, name: t.chain.core.title })).toBeInTheDocument();
   });
 
+  it('renders the core tags', () => {
+    const { container } = renderFr();
+
+    expect([...container.querySelectorAll('.core__tags > li')].map((li) => li.textContent)).toEqual(t.chain.core.tags);
+  });
+
   it('renders no metrics list while all reference metrics are null', () => {
     const { container } = renderFr();
 

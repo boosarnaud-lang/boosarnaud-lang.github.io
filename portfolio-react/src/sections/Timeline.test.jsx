@@ -57,4 +57,16 @@ describe('Timeline', () => {
     expect(paragraphs[0]).toHaveTextContent('2023 —');
     expect(group.querySelector('.par')).toBeNull();
   });
+
+  it('each card shows its text, and only a current card its current mention', () => {
+    const { container } = renderFr();
+
+    const items = [...container.querySelectorAll('ol > li.card')];
+    expect(
+      items.map((li) => ({
+        text: li.querySelector('div > p')?.textContent ?? null,
+        now: li.querySelector('.tl__when .now')?.textContent ?? null,
+      })),
+    ).toEqual(buildTimeline('fr').map((c) => ({ text: c.text, now: c.current ? t.timeline.current : null })));
+  });
 });

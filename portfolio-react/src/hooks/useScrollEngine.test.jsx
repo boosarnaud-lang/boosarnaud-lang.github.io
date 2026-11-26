@@ -257,3 +257,260 @@ describe('useScrollEngine', () => {
     expect(seen).toEqual([false]);
   });
 });
+
+// A frame queue that counts requests and honours cancelAnimationFrame.
+function installCountingFrames() {
+  const queue = new Map();
+  let next = 0;
+  let requests = 0;
+  vi.stubGlobal('requestAnimationFrame', (callback) => {
+    next += 1;
+    requests += 1;
+    queue.set(next, callback);
+    return next;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id) => queue.delete(id));
+  return {
+    pending: () => queue.size,
+    requests: () => requests,
+    flush() {
+      for (let frames = 0; queue.size > 0 && frames < 500; frames += 1) {
+        const [id, callback] = queue.entries().next().value;
+        queue.delete(id);
+        callback(performance.now());
+      }
+    },
+  };
+}
+
+function TrackPage() {
+  return (
+    <>
+      <section id="haut" data-section="haut" />
+      <section id="identification" data-pin data-section="identification">
+        <article className="idcard" data-on="0">
+          <span data-s="st" data-received="reçu" data-read="lu">
+            reçu
+          </span>
+        </article>
+        <span className="beam" data-range=".4,.6" />
+        <b data-count=".4,.6" data-target="42">
+          0
+        </b>
+        <span className="pill" data-on=".9" />
+      </section>
+      <section id="chaine" data-cross data-section="chaine" />
+    </>
+  );
+}
+
+// Pin progress p: -top / (height - vh) with height - vh = 1000. Stubbed on the prototype so it holds at mount.
+function pinAt(p) {
+  const top = -1000 * p;
+  const height = window.innerHeight + 1000;
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+    if (this.id !== 'identification') return { top: 5000, bottom: 5600, left: 0, right: 1024, width: 1024, height: 600, x: 0, y: 5000 };
+    return { top, bottom: top + height, left: 0, right: 1024, width: 1024, height, x: 0, y: top };
+  });
+}
+
+function readTrack() {
+  const section = document.getElementById('identification');
+  const card = section.querySelector('.idcard');
+  return {
+    lit: [...section.querySelectorAll('[data-on].on')].map((node) => node.dataset.on),
+    t: section.querySelector('[data-range]').style.getPropertyValue('--t'),
+    count: section.querySelector('[data-count]').textContent,
+    scan: card.style.getPropertyValue('--scan'),
+    read: card.classList.contains('read'),
+    word: section.querySelector('[data-s="st"]').textContent,
+    done: section.classList.contains('is-done'),
+  };
+}
+
+function scrollTo(p, frames, type = 'scroll') {
+  pinAt(p);
+  act(() => {
+    window.dispatchEvent(new Event(type));
+    frames.flush();
+  });
+}
+
+describe('useScrollEngine on a pinned track', () => {
+  it('writes ranges, counters, scan and read state at mount', () => {
+    const frames = installCountingFrames();
+    pinAt(0.5);
+
+    render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+    act(() => frames.flush());
+
+    expect(readTrack()).toEqual({ lit: ['0'], t: '0.500', count: '21', scan: '1.000', read: true, word: 'lu', done: false });
+  });
+
+  it('a progress exactly at a threshold counts as reached', () => {
+    const frames = installCountingFrames();
+    pinAt(0);
+    render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+    act(() => frames.flush());
+    const start = readTrack();
+    scrollTo(0.06, frames);
+    const scanning = readTrack();
+    scrollTo(0.12, frames);
+    const read = readTrack();
+    scrollTo(0.9, frames);
+    const done = readTrack();
+
+    expect({
+      start: [start.lit, start.scan, start.read, start.word],
+      scanning: [scanning.scan, scanning.read],
+      read: [read.read, read.word],
+      done: [done.lit, done.done],
+    }).toEqual({
+      start: [['0'], '0.000', false, 'reçu'],
+      scanning: ['0.500', false],
+      read: [true, 'lu'],
+      done: [['0', '.9'], true],
+    });
+  });
+
+  it('a cross scene takes no pin state', () => {
+    const frames = installCountingFrames();
+    render(
+      <Engine reduced>
+        <TrackPage />
+      </Engine>,
+    );
+    act(() => frames.flush());
+
+    expect(document.getElementById('chaine').classList.contains('is-done')).toBe(false);
+  });
+
+  it('writes the document and hero progress', () => {
+    const frames = installCountingFrames();
+    const vh = window.innerHeight;
+    vi.stubGlobal('scrollY', vh / 2);
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 3 * vh });
+    try {
+      render(
+        <Engine reduced={false}>
+          <TrackPage />
+        </Engine>,
+      );
+      act(() => frames.flush());
+
+      expect([
+        document.documentElement.style.getPropertyValue('--doc'),
+        document.getElementById('haut').style.getPropertyValue('--hp'),
+      ]).toEqual(['0.2500', '0.500']);
+    } finally {
+      delete document.documentElement.scrollHeight;
+      document.documentElement.style.removeProperty('--doc');
+    }
+  });
+
+  it('requests one frame per burst of events and none once settled', () => {
+    const frames = installCountingFrames();
+    pinAt(0.5);
+    render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+    const atMount = frames.requests();
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('scroll'));
+    });
+    const afterBurst = frames.requests();
+    act(() => frames.flush());
+
+    expect({ atMount, afterBurst, pending: frames.pending() }).toEqual({ atMount: 1, afterBurst: 1, pending: 0 });
+  });
+
+  it('listens to scroll passively', () => {
+    installCountingFrames();
+    const add = vi.spyOn(window, 'addEventListener');
+
+    render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+
+    expect(add.mock.calls.filter(([type]) => type === 'scroll').map(([, , options]) => options)).toEqual([
+      { passive: true },
+    ]);
+  });
+
+  it('a resize re-measures the scene', () => {
+    const frames = installCountingFrames();
+    pinAt(0);
+    render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+    act(() => frames.flush());
+
+    scrollTo(0.5, frames, 'resize');
+
+    expect(readTrack().count).toBe('21');
+  });
+
+  it('a frame still pending when motion turns off does not undo the final scene', () => {
+    const frames = installCountingFrames();
+    pinAt(0);
+    const { rerender } = render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+    act(() => frames.flush());
+    pinAt(0.5);
+    act(() => window.dispatchEvent(new Event('scroll')));
+
+    act(() =>
+      rerender(
+        <Engine reduced>
+          <TrackPage />
+        </Engine>,
+      ),
+    );
+    act(() => frames.flush());
+
+    expect(readTrack()).toEqual({ lit: ['0', '.9'], t: '1.000', count: '42', scan: '1.000', read: true, word: 'lu', done: true });
+  });
+
+  it.each(['scroll', 'resize'])('a %s after motion turns off does not undo the final scene', (type) => {
+    const frames = installCountingFrames();
+    pinAt(0.5);
+    const { rerender } = render(
+      <Engine reduced={false}>
+        <TrackPage />
+      </Engine>,
+    );
+    act(() => frames.flush());
+
+    act(() =>
+      rerender(
+        <Engine reduced>
+          <TrackPage />
+        </Engine>,
+      ),
+    );
+    act(() => {
+      window.dispatchEvent(new Event(type));
+      frames.flush();
+    });
+
+    expect(readTrack()).toEqual({ lit: ['0', '.9'], t: '1.000', count: '42', scan: '1.000', read: true, word: 'lu', done: true });
+  });
+});

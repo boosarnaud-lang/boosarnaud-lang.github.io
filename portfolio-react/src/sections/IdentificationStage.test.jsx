@@ -115,4 +115,46 @@ describe('IdentificationStage', () => {
     expect(within(section).getByText('lu')).toBeInTheDocument();
     expect(section).toHaveTextContent('Véhicule identifié · pièces rapprochées');
   });
+
+  it('part rows carry the mockup scene thresholds', () => {
+    const section = renderStage();
+
+    const rows = [...section.querySelectorAll('ol > li')];
+    expect(
+      rows.map((li) => [li.dataset.on, li.querySelector('[data-count]').dataset.count]),
+    ).toEqual([
+      ['0.6', '0.6,0.7'],
+      ['0.66', '0.66,0.76'],
+      ['0.72', '0.72,0.82'],
+      ['0.78', '0.78,0.88'],
+    ]);
+  });
+
+  it('only unresolved values carry the is-na class', async () => {
+    const user = userEvent.setup();
+    const section = renderStage(<PartialResult />);
+
+    await user.click(screen.getByRole('button', { name: 'partial' }));
+
+    expect(FIELDS.map((label) => valueOf(section, label).classList.contains('is-na'))).toEqual([
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('heading is not revealed, since the scene is pinned', () => {
+    const section = renderStage();
+
+    expect(section.querySelector('header.head').hasAttribute('data-reveal')).toBe(false);
+  });
+
+  it('scene turns static under reduced motion', () => {
+    setMedia({ reduce: true });
+
+    expect(renderStage()).toHaveClass('static');
+  });
 });

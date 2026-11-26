@@ -222,6 +222,82 @@ describe('IdentifyWidget', () => {
     expect([afterFirstFade, hasSwap()]).toEqual([true, false]);
   });
 
+  it('a second result within the fade flushes style without is-swap before re-adding it', () => {
+    renderWidget();
+    clickExample('WVWZZZ…017');
+    const classAtFlush = [];
+    vi.spyOn(resultCard(), 'getBoundingClientRect').mockImplementation(function flush() {
+      classAtFlush.push(this.className);
+      return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 };
+    });
+
+    clickExample('AA-123-AA');
+
+    expect([classAtFlush, hasSwap()]).toEqual([['res is-ok'], true]);
+  });
+
+  it('starts valid on the VIN option with its length limit and no spell check', () => {
+    const form = renderWidget();
+
+    const input = screen.getByLabelText(VIN_LABEL);
+    expect({
+      checked: within(form).getByRole('radio', { name: 'VIN' }).checked,
+      invalid: input.getAttribute('aria-invalid'),
+      card: resultCard().getAttribute('class'),
+      maxLength: input.getAttribute('maxlength'),
+      spellcheck: input.getAttribute('spellcheck'),
+    }).toEqual({ checked: true, invalid: 'false', card: 'res is-ok', maxLength: '20', spellcheck: 'false' });
+  });
+
+  it('the plate option limits the input to 10 characters', async () => {
+    const user = userEvent.setup();
+    const form = renderWidget();
+
+    await user.click(within(form).getByRole('radio', { name: 'Plaque' }));
+
+    expect(screen.getByLabelText(PLATE_LABEL)).toHaveAttribute('maxlength', '10');
+  });
+
+  it('an example fills the input and the plate example announces the specimen plate', () => {
+    const form = renderWidget();
+
+    clickExample('AA-123-AA');
+
+    expect([screen.getByLabelText(PLATE_LABEL).value, form.querySelector('.idw__msg').textContent]).toEqual([
+      'AA-123-AA',
+      "Plaque spécimen identifiée : données d'exemple.",
+    ]);
+  });
+
+  it('a partial result announces it and lists only the resolved facts', () => {
+    const form = renderWidget();
+    const sub = () => form.querySelector('.res__veh > span').textContent;
+    const first = sub();
+
+    clickExample('WVWZZZ…017');
+
+    expect([first, sub(), form.querySelector('.idw__msg').textContent]).toEqual([
+      '2006 · 1.5 dCi · Europe',
+      '2008 · Europe',
+      "Identifié avec les données d'exemple : modèle et motorisation ne sont résolus qu'en production.",
+    ]);
+  });
+
+  it('submitting and following the full-result link keep the page in place', () => {
+    const { form } = renderWidgetAndStage();
+    const status = document.querySelector('.idstatus');
+    const focus = vi.spyOn(status, 'focus');
+
+    const submitted = fireEvent.submit(form);
+    const followed = fireEvent.click(screen.getByRole('link', { name: 'Voir le résultat complet' }));
+
+    expect({ submitted, followed, focus: focus.mock.calls }).toEqual({
+      submitted: false,
+      followed: false,
+      focus: [[{ preventScroll: true }]],
+    });
+  });
+
   it('unmounting during the fade leaves no timer', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { unmount } = renderWithProviders(<IdentifyWidget />);

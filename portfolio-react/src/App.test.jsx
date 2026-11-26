@@ -106,4 +106,21 @@ describe('App', () => {
 
     expect([card.style.getPropertyValue('--mx'), card.style.getPropertyValue('--my')]).toEqual(['30px', '55px']);
   });
+
+  it('mounts the scroll engine and the reveal observer on the page', () => {
+    // test/setup.js does not reset <html> style, so an earlier App test may have left --doc set.
+    const root = document.documentElement;
+    root.style.removeProperty('--doc');
+    try {
+      renderIn('fr');
+
+      const [observer] = window.IntersectionObserver.instances;
+      expect({
+        doc: root.style.getPropertyValue('--doc') !== '',
+        observed: observer ? observer.nodes.size : 0,
+      }).toEqual({ doc: true, observed: document.querySelectorAll('[data-reveal]').length });
+    } finally {
+      root.style.removeProperty('--doc');
+    }
+  });
 });
