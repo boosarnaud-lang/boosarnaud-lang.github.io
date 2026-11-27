@@ -28,6 +28,10 @@ describe('identify', () => {
     expect(identify('vin', 'VF1RJA0066851234', NOW)).toEqual({ ok: false, error: 'vin-length', count: 16 });
   });
 
+  it('vin-length does not count separators', () => {
+    expect(identify('vin', 'VF1-RJA-006-685-123-4', NOW)).toEqual({ ok: false, error: 'vin-length', count: 16 });
+  });
+
   it.each(['I', 'O', 'Q'])('vin-forbidden-letter for I, O or Q: %s', (letter) => {
     expect(identify('vin', `VF1RJA0066851234${letter}`, NOW)).toEqual({ ok: false, error: 'vin-forbidden-letter' });
   });
