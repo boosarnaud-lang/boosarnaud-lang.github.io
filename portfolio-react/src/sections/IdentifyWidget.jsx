@@ -11,7 +11,6 @@ import { identify, totalCount } from '../lib/identify.js';
 import { jumpTarget } from '../lib/scroll.js';
 
 const DEFAULT_VALUE = { vin: demo.vin, plate: demo.plate };
-const MAX_LENGTH = { vin: 20, plate: 10 };
 
 function messageOf(outcome, messages) {
   if (!outcome.ok) return format(messages[outcome.error], { count: outcome.count });
@@ -116,7 +115,6 @@ export default function IdentifyWidget() {
             name="idv"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            maxLength={MAX_LENGTH[kind]}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}

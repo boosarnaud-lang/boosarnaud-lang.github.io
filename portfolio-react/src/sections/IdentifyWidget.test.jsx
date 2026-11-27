@@ -246,7 +246,7 @@ describe('IdentifyWidget', () => {
     expect([classAtFlush, hasSwap()]).toEqual([['res is-ok'], true]);
   });
 
-  it('starts valid on the VIN option with its length limit and no spell check', () => {
+  it('starts valid on the VIN option with no length limit and no spell check', () => {
     const form = renderWidget();
 
     const input = screen.getByLabelText(VIN_LABEL);
@@ -256,16 +256,52 @@ describe('IdentifyWidget', () => {
       card: resultCard().getAttribute('class'),
       maxLength: input.getAttribute('maxlength'),
       spellcheck: input.getAttribute('spellcheck'),
-    }).toEqual({ checked: true, invalid: 'false', card: 'res is-ok', maxLength: '20', spellcheck: 'false' });
+    }).toEqual({ checked: true, invalid: 'false', card: 'res is-ok', maxLength: null, spellcheck: 'false' });
   });
 
-  it('the plate option limits the input to 10 characters', async () => {
+  it('the plate option sets no length limit', async () => {
     const user = userEvent.setup();
     const form = renderWidget();
 
     await user.click(within(form).getByRole('radio', { name: 'Plaque' }));
 
-    expect(screen.getByLabelText(PLATE_LABEL)).toHaveAttribute('maxlength', '10');
+    expect(screen.getByLabelText(PLATE_LABEL)).not.toHaveAttribute('maxlength');
+  });
+
+  it('a VIN pasted with hyphens is kept whole and resolves to the demo VIN', async () => {
+    const user = userEvent.setup();
+    renderWidget();
+
+    const input = screen.getByLabelText(VIN_LABEL);
+    await user.clear(input);
+    await user.paste('VF1-RJA-006-685-123-47');
+    await user.click(screen.getByRole('button', { name: 'Identifier' }));
+
+    expect({
+      value: input.value,
+      invalid: input.getAttribute('aria-invalid'),
+      message: document.getElementById('idw-msg').textContent,
+    }).toEqual({ value: 'VF1-RJA-006-685-123-47', invalid: 'false', message: "VIN fictif identifié : données d'exemple." });
+  });
+
+  it('a plate typed with spaced hyphens resolves to the specimen plate', async () => {
+    const user = userEvent.setup();
+    const form = renderWidget();
+
+    await user.click(within(form).getByRole('radio', { name: 'Plaque' }));
+    const input = screen.getByLabelText(PLATE_LABEL);
+    await user.clear(input);
+    await user.type(input, 'AB-123-CD');
+    await user.click(screen.getByRole('button', { name: 'Identifier' }));
+    await user.clear(input);
+    await user.type(input, 'AA - 123 - AA');
+    await user.click(screen.getByRole('button', { name: 'Identifier' }));
+
+    expect({
+      value: input.value,
+      invalid: input.getAttribute('aria-invalid'),
+      message: document.getElementById('idw-msg').textContent,
+    }).toEqual({ value: 'AA - 123 - AA', invalid: 'false', message: "Plaque spécimen identifiée : données d'exemple." });
   });
 
   it('an example fills the input and the plate example announces the specimen plate', () => {
