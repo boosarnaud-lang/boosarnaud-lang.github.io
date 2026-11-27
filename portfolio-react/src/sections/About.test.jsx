@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('About', () => {
-  it('renders the portrait, nine facts and the topics', () => {
+  it('renders the portrait, eight facts and the topics', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     document.documentElement.lang = 'fr';
@@ -30,7 +30,7 @@ describe('About', () => {
     const details = [...list.querySelectorAll('dd')].map((node) => node.textContent);
     expect(terms).toEqual(facts.map(({ label }) => label));
     expect(details).toEqual(facts.map(({ text }) => text));
-    expect(terms).toHaveLength(9);
+    expect(terms).toHaveLength(8);
 
     const topicsLabel = screen.getByText(about.topicsLabel);
     const topicsBlock = topicsLabel.parentElement;
@@ -45,7 +45,7 @@ describe('About', () => {
     const { container } = renderWithProviders(<About />);
 
     const facts = [...container.querySelectorAll('.fact')];
-    expect(facts).toHaveLength(9);
+    expect(facts).toHaveLength(8);
     expect(facts.map((fact) => fact.style.getPropertyValue('--i'))).toEqual(facts.map((_, i) => String(i)));
   });
 });

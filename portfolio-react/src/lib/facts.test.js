@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { buildFacts } from './facts.js';
 import { translations } from '../data/translations.js';
 
-const ORDER = ['married', 'dog', 'chocolate', 'nightOwl', 'gamer', 'sports', 'music', 'books', 'editor'];
+const ORDER = ['married', 'dog', 'chocolate', 'nightOwl', 'gamer', 'sports', 'music', 'books'];
 const COMPUTED = ['married', 'dog'];
 
 const factText = (lang, key, now) => buildFacts(translations[lang], lang, now).find((fact) => fact.key === key).text;
 
 describe('buildFacts', () => {
-  it('nine facts in the current order with labels', () => {
+  it('eight facts in the current order with labels, without editor', () => {
     const { about } = translations.fr;
     const expected = ORDER.map((key) => ({
       key,

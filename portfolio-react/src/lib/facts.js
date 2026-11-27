@@ -2,7 +2,7 @@ import { format, plural } from './i18n.js';
 
 const DOG_BIRTH = new Date(2025, 5, 17);
 const MARRIAGE_DATE = new Date(2022, 1, 12);
-const ORDER = ['married', 'dog', 'chocolate', 'nightOwl', 'gamer', 'sports', 'music', 'books', 'editor'];
+const ORDER = ['married', 'dog', 'chocolate', 'nightOwl', 'gamer', 'sports', 'music', 'books'];
 
 function dogAge(templates, lang, now) {
   const months = (now.getFullYear() - DOG_BIRTH.getFullYear()) * 12 + (now.getMonth() - DOG_BIRTH.getMonth());

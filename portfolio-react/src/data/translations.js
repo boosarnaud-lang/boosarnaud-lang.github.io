@@ -168,7 +168,6 @@ export const translations = {
         sports: 'Football, cycling, padel',
         music: 'Music = rock mostly, listens to everything',
         books: 'Dune (book 4), WoT ✓, HP ✓, Witcher ✓',
-        editor: 'Kiro on Linux (WSL)',
         married: 'Married since Feb 2022',
         dog: 'Golden Retriever',
       },
@@ -182,7 +181,6 @@ export const translations = {
         sports: 'Sport',
         music: 'Music',
         books: 'Reading',
-        editor: 'Workstation',
       },
       factSuffix: {
         dogMonths: { one: '{n} month old', other: '{n} months old' },
@@ -390,7 +388,6 @@ export const translations = {
         sports: 'Football, vélo, padel',
         music: 'Musique = surtout rock, écoute de tout',
         books: 'Dune (tome 4), WoT ✓, HP ✓, Witcher ✓',
-        editor: 'Kiro sur Linux (WSL)',
         married: 'Marié depuis fév. 2022',
         dog: 'Golden Retriever',
       },
@@ -404,7 +401,6 @@ export const translations = {
         sports: 'Sport',
         music: 'Musique',
         books: 'Lecture',
-        editor: 'Poste de travail',
       },
       factSuffix: {
         dogMonths: { one: '{n} mois', other: '{n} mois' },
